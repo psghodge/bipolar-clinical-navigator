@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bipolar Disorder Clinical Decision Tree &amp; Treatment Simulator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #041716;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(19, 88, 83, 0.35), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 95% 15%, rgba(242, 232, 207, 0.06), transparent 55%);
+      color: #f3f6f4;
+    }
+    .glass-card {
+      background: #0d3331;
+      border: 1px solid rgba(154, 209, 202, 0.22);
+      box-shadow: 0 14px 34px -14px rgba(1, 10, 9, 0.85);
+    }
+    .cream-card {
+      background: #f3ead3;
+      color: #072624;
+      border: 1px solid #dfd1b0;
+      box-shadow: 0 16px 36px -14px rgba(1, 10, 9, 0.75);
+    }
+    .glass-header {
+      background: rgba(6, 33, 31, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(133, 188, 181, 0.20);
+    }
+    .node-card {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+    .drug-pill {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .drug-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -4px rgba(242, 232, 207, 0.25);
+    }
+    .drawer-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      background: linear-gradient(180deg, #0b3331 0%, #06211f 100%);
+    }
+    .connector-line {
+      position: relative;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .connector-line::before {
+      content: '';
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(to bottom, rgba(133, 188, 181, 0.28), rgba(242, 232, 207, 0.92));
+      box-shadow: 0 0 10px rgba(242, 232, 207, 0.45);
+      border-radius: 999px;
+    }
+    .connector-line::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #f2e8cf;
+      box-shadow: 0 0 10px rgba(242, 232, 207, 0.9);
+    }
+    .glow-indigo {
+      box-shadow: 0 0 0 1px rgba(242, 232, 207, 0.65), 0 8px 26px -8px rgba(242, 232, 207, 0.25);
+    }
+    .glow-amber {
+      box-shadow: 0 0 0 1px rgba(217, 147, 106, 0.72), 0 8px 26px -8px rgba(209, 138, 102, 0.32);
+    }
+    .glow-rose {
+      box-shadow: 0 0 0 1px rgba(133, 188, 181, 0.7), 0 8px 24px -8px rgba(94, 173, 165, 0.3);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(133, 188, 181, 0.28);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-[#f3f6f4] antialiased selection:bg-orange-500/30 selection:text-[#f2e8cf]">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#f2e8cf] text-[#062321] flex items-center justify-center shrink-0 shadow-lg shadow-black/30 ring-1 ring-white/20">
+          <i data-lucide="git-branch" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Bipolar Clinical Navigator</h1>
+          <p class="text-[11px] text-[#8db9b3] hidden sm:block truncate">Interactive Decision Tree · Case Simulator · Drug Monograph Deck</p>
+        </div>
+      </div>
+
+      <nav class="grid grid-cols-3 sm:flex items-center bg-[#072927]/90 border border-[#22524e]/70 p-1 rounded-xl w-full sm:w-auto shrink-0 gap-1" aria-label="Main views">
+        <button id="tab-tree" type="button" data-tab="tree" class="tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="network" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">Decision Tree</span>
+        </button>
+        <button id="tab-simulator" type="button" data-tab="simulator" class="tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="activity" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">Case Simulator</span>
+        </button>
+        <button id="tab-formulary" type="button" data-tab="formulary" class="tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="pill" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="truncate">Drug Deck</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ===================== VIEW 1: INTERACTIVE DECISION TREE ===================== -->
+    <section id="view-tree" class="space-y-5">
+      <!-- Top Specifier Bar & Pathway Breadcrumb -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#f2e8cf] flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            Active Clinical Pathway
+          </div>
+          <div id="tree-breadcrumb" class="flex flex-wrap items-center gap-1.5 text-sm font-medium text-[#e5efec]"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8db9b3] mr-1">Specifiers</span>
+          <button type="button" data-specifier="mixed" class="spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-current opacity-80"></span>
+            Mixed Features
+          </button>
+          <button type="button" data-specifier="rapidCycling" class="spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-current opacity-80"></span>
+            Rapid Cycling (&ge;4/yr)
+          </button>
+          <button type="button" data-specifier="psychotic" class="spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-current opacity-80"></span>
+            Psychotic Features
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Split Layout: Flowchart Left + Context Panel Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 7 cols: Interactive 4-Stage Decision Tree -->
+        <div class="lg:col-span-7 space-y-1.5">
+          <!-- Stage 1: Diagnosis -->
+          <div class="glass-card rounded-2xl p-4 border-t-[3px] border-t-[#f2e8cf]">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#f2e8cf] text-[#062321] text-xs font-extrabold flex items-center justify-center shadow-xs">1</span>
+                <h2 class="text-sm font-bold text-white tracking-tight">Diagnostic Classification &amp; Differential</h2>
+              </div>
+              <span class="text-[11px] text-[#8db9b3]">Click a node to inspect</span>
+            </div>
+            <div id="stage1-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="connector-line" aria-hidden="true"></div>
+
+          <!-- Stage 2: Clinical Presentation -->
+          <div class="glass-card rounded-2xl p-4 border-t-[3px] border-t-[#d9936a]">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#d9936a] text-[#062321] text-xs font-extrabold flex items-center justify-center shadow-xs">2</span>
+                <h2 class="text-sm font-bold text-white tracking-tight">Current Episode / Phase Presentation</h2>
+              </div>
+              <span class="text-[11px] text-[#8db9b3]">Determines regimen</span>
+            </div>
+            <div id="stage2-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="connector-line" aria-hidden="true"></div>
+
+          <!-- Stage 3: Treatment Selection -->
+          <div class="glass-card rounded-2xl p-4 border-t-[3px] border-t-[#5ec4b6]">
+            <div class="flex items-center justify-between mb-3 gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#5ec4b6] text-[#062321] text-xs font-extrabold flex items-center justify-center shadow-xs">3</span>
+                <h2 class="text-sm font-bold text-white tracking-tight">Evidence-Based Regimen (CANMAT / ISBD &amp; FDA)</h2>
+              </div>
+              <span class="text-[11px] text-[#e8b490] font-medium shrink-0">Tap any drug</span>
+            </div>
+            <div id="stage3-content" class="space-y-3"></div>
+          </div>
+
+          <div class="connector-line" aria-hidden="true"></div>
+
+          <!-- Stage 4: Response & Pivot -->
+          <div class="glass-card rounded-2xl p-4 border-t-[3px] border-t-[#e57c73]">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-lg bg-[#e57c73] text-[#062321] text-xs font-extrabold flex items-center justify-center shadow-xs">4</span>
+                <h2 class="text-sm font-bold text-white tracking-tight">Follow-Up Response &amp; Direction Change</h2>
+              </div>
+              <span class="text-[11px] text-[#8db9b3]">Select clinical outcome</span>
+            </div>
+            <div id="stage4-nodes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="stage4-pivot-box" class="mt-3 p-4 rounded-xl bg-[#082d2b]/85 border border-[#22524e]/70 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Sticky Clinical Context & Specifier Inspector -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+          <div id="tree-detail-panel" class="cream-card rounded-2xl p-5 space-y-4"></div>
+
+          <!-- Specifier Clinical Alerts Card -->
+          <div id="tree-specifier-alerts" class="hidden rounded-2xl bg-[#d9936a]/12 border border-[#d9936a]/40 p-4 space-y-2.5"></div>
+
+          <!-- Quick Bipolarity Clues Reference Card -->
+          <div class="rounded-2xl bg-[#221914] border border-[#d9936a]/45 p-5 shadow-lg space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#e8b490] flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Bipolarity Clues in Depression (CANMAT)
+              </h3>
+            </div>
+            <ul class="text-xs text-[#c9deda] space-y-2 leading-relaxed">
+              <li><strong class="text-white">Course:</strong> Early onset (&lt;25 yrs), &ge;5 prior depressive episodes, or family history of BD (~10&times; risk).</li>
+              <li><strong class="text-white">Symptoms:</strong> Hypersomnia, hyperphagia, leaden paralysis, psychomotor retardation/agitation, psychotic guilt, or mood lability.</li>
+              <li><strong class="text-white">Med History:</strong> Past antidepressant-induced agitation, insomnia, rapid cycling, or manic switch.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 2: CLINICAL CASE SIMULATOR ===================== -->
+    <section id="view-simulator" class="hidden space-y-5">
+      <!-- Case Selector Header -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white tracking-tight">Interactive Patient Encounter Simulator</h2>
+            <p class="text-xs text-[#8db9b3]">Select a vignette or toggle symptoms to derive the working diagnosis, prescribe a regimen, and test response pivots.</p>
+          </div>
+          <button id="sim-reset-btn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-[#2b625d] bg-[#082d2b]/85 text-xs font-semibold text-[#e5efec] hover:bg-[#103f3c] hover:border-[#4b8d87] transition flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Reset Simulation
+          </button>
+        </div>
+        <div id="sim-case-buttons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 5 cols: Patient Intake & Symptom Triage -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="sim-patient-card" class="cream-card rounded-2xl p-5 space-y-4"></div>
+
+          <!-- Interactive Symptom Triage Checkboxes -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-[#f2e8cf]"></i>
+                Symptom &amp; History Toggles
+              </h3>
+              <span class="text-[11px] font-medium text-[#e8b490]">Live DSM-5 logic</span>
+            </div>
+            <div id="sim-symptom-toggles" class="space-y-1.5"></div>
+            <div id="sim-dx-output" class="mt-3 p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Right 7 cols: Regimen Selection, Outcome Simulation & Trajectory Chart -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Step A: Prescribe Initial Regimen -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="stethoscope" class="w-4 h-4 text-emerald-400"></i>
+                1. Choose Initial Regimen
+              </h3>
+              <span class="text-[11px] text-[#8db9b3]">Tap Drug Info for monograph</span>
+            </div>
+            <div id="sim-regimen-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="sim-regimen-feedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed border"></div>
+          </div>
+
+          <!-- Step B: Simulate Clinical Follow-Up -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="trending-up" class="w-4 h-4 text-[#f2e8cf]"></i>
+                2. Simulate Week 2–6 Response &amp; Pivot
+              </h3>
+              <span class="text-[11px] text-[#8db9b3]">Illustrative symptom trajectory</span>
+            </div>
+
+            <div id="sim-outcome-buttons" class="flex flex-wrap gap-2"></div>
+
+            <!-- Chart.js Trajectory Container -->
+            <div class="bg-[#051d1b]/80 rounded-xl border border-[#22524e]/70 p-3.5">
+              <div class="relative h-64 w-full">
+                <canvas id="sim-trajectory-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Recommended Pivot Guidance -->
+            <div id="sim-pivot-card" class="p-4 rounded-xl border bg-[#124542]/70 border-[#7bb4ad]/30 space-y-2"></div>
+
+            <!-- Clinical Encounter Log -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Clinical Decision Log</div>
+              <div id="sim-log-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 3: DRUG FORMULARY DECK ===================== -->
+    <section id="view-formulary" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-[#8db9b3] absolute left-3.5 top-1/2 -transtone-y-1/2"></i>
+            <input id="formulary-search" type="text" placeholder="Search drug name, brand, side effect, or class..." class="w-full pl-10 pr-3 py-2 text-sm rounded-xl bg-[#051d1b]/90 border border-[#2b625d]/80 text-white placeholder-[#7aa8a2] focus:outline-none focus:ring-2 focus:ring-[#f2e8cf] focus:border-[#f2e8cf]" />
+          </div>
+          <div id="formulary-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="formulary-status-bar" class="pt-2.5 border-t border-[#255753]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#8db9b3]"></div>
+      </div>
+
+      <div id="formulary-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Clinical Disclaimer Footer -->
+  <footer class="border-t border-[#255753]/70 bg-[#051b19]/85 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#8db9b3]">
+      <p><strong class="text-[#e5efec]">Educational Clinical Reference:</strong> Synthesized from CANMAT/ISBD Bipolar Guidelines &amp; FDA prescribing information. Always verify dosing, contraindications, and pregnancy/organ adjustments against current labeling.</p>
+      <span class="shrink-0 text-[#6fa09a]">Click any medication badge for full monograph</span>
+    </div>
+  </footer>
+
+  <!-- ===================== SLIDE-OVER DRUG INSPECTOR DRAWER ===================== -->
+  <div id="drug-drawer-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="drug-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-[#051d1b]/80 backdrop-blur-sm opacity-0"></div>
+    <div id="drug-drawer-panel" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-lg shadow-2xl border-l border-[#22524e]/70 flex flex-col transtone-x-full">
+      <div id="drug-drawer-header" class="p-5 border-b border-[#22524e]/70 flex items-start justify-between gap-3 bg-[#082d2b]/85"></div>
+      <div id="drug-drawer-body" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED CLINICAL DATA MODEL (CANMAT/ISBD & FDA PRESCRIBING DATA)
+    // =========================================================================
+    const DRUGS = {
+      lithium: {
+        id: 'lithium',
+        name: 'Lithium',
+        brand: 'Lithobid / Eskalith',
+        drugClass: 'Mood Stabilizer (Gold Standard)',
+        phases: {
+          mania: { rank: '1st-Line', fda: true },
+          bp1_dep: { rank: '1st-Line', fda: false },
+          bp2_dep: { rank: '1st/2nd-Line', fda: false },
+          maintenance: { rank: '1st-Line (Both Poles)', fda: true }
+        },
+        dosing: [
+          { label: 'Initial', value: '300 mg BID to TID' },
+          { label: 'Usual Adult Range', value: '600–1,800 mg/day' },
+          { label: 'Acute Mania Target Level', value: '0.8–1.0 mEq/L (0.6–0.8 in older adults / medical illness)' },
+          { label: 'Depression / Prophylaxis Level', value: '0.4–0.8 mEq/L (NICE 0.6–0.8; APA 0.4–0.6 prophylaxis)' }
+        ],
+        toxicity: 'Toxicity may begin >1.2 mEq/L; levels >2.0 mEq/L can be lethal (ataxia, confusion, coarse tremor, arrhythmia, seizures).',
+        commonSE: ['Fine postural tremor (~25%, dose-dependent)', 'GI upset / nausea / diarrhea (take with food or use SR)', 'Polyuria / polydipsia', 'Acne or psoriasis exacerbation'],
+        seriousSE: ['Hypothyroidism (8–19%)', 'Hypercalcemia / hyperparathyroidism (~10%)', 'Renal dysfunction with chronic use', 'Narrow therapeutic window / acute or chronic toxicity'],
+        monitoring: ['Serum trough level (12h post-dose)', 'Renal function (eGFR / creatinine)', 'TSH (thyroid function)', 'Annual serum calcium'],
+        pearls: 'Gold-standard therapy across mania, bipolar depression, and maintenance prophylaxis. Sustained-release or post-meal dosing improves GI tolerability.',
+        profile: { sedation: 1, metabolic: 1, akathisia: 0 }
+      },
+      divalproex: {
+        id: 'divalproex',
+        name: 'Divalproex Sodium',
+        brand: 'Depakote / Depakote ER',
+        drugClass: 'Anticonvulsant Mood Stabilizer',
+        phases: {
+          mania: { rank: '1st-Line', fda: true },
+          bp1_dep: { rank: '2nd-Line', fda: false },
+          bp2_dep: { rank: '2nd/3rd-Line', fda: false },
+          maintenance: { rank: '1st-Line', fda: false }
+        },
+        dosing: [
+          { label: 'Delayed-Release Initial', value: '750 mg/day in divided doses' },
+          { label: 'ER / Oral Loading', value: '25 mg/kg/day once daily (loading 20–30 mg/kg/day in severe mania)' },
+          { label: 'Maximum Recommended', value: '60 mg/kg/day' },
+          { label: 'Target Serum Trough', value: '50–125 mcg/mL (ER 85–125; closer to 100 mcg/mL best for acute mania)' }
+        ],
+        toxicity: 'Thrombocytopenia risk rises significantly at ≥110 mcg/mL (females) or ≥135 mcg/mL (males).',
+        commonSE: ['Weight gain', 'Tremor', 'Alopecia (hair thinning)', 'Drowsiness / sedation', 'GI upset'],
+        seriousSE: ['Hepatotoxicity (acute liver injury)', 'Thrombocytopenia', 'Hyperammonemia / mental status changes', 'High teratogenicity (avoid in pregnancy / childbearing potential when possible)'],
+        monitoring: ['Serum valproate trough level', 'Liver function tests (LFTs)', 'CBC / platelets', 'Ammonia if mental status changes'],
+        pearls: 'Oral loading (20–30 mg/kg/day) achieves rapid antimanic response. Inhibits lamotrigine clearance — MUST reduce lamotrigine dose by 50% if combined.',
+        profile: { sedation: 2, metabolic: 3, akathisia: 0 }
+      },
+      lamotrigine: {
+        id: 'lamotrigine',
+        name: 'Lamotrigine',
+        brand: 'Lamictal',
+        drugClass: 'Anticonvulsant Mood Stabilizer',
+        phases: {
+          mania: { rank: 'Not Indicated', fda: false },
+          bp1_dep: { rank: '1st-Line', fda: false },
+          bp2_dep: { rank: '1st-Line (CANMAT)', fda: false },
+          maintenance: { rank: '1st-Line (Depressive Pole)', fda: true }
+        },
+        dosing: [
+          { label: 'Weeks 1–2', value: '25 mg once daily' },
+          { label: 'Weeks 3–4', value: '50 mg once daily' },
+          { label: 'Week 5', value: '100 mg once daily' },
+          { label: 'Target / Max Maintenance', value: '200 mg/day (max 400 mg/day)' }
+        ],
+        toxicity: 'Overdose can cause ataxia, nystagmus, seizures, coma, and intraventricular conduction delay.',
+        commonSE: ['Non-serious rash', 'Headache', 'Dizziness'],
+        seriousSE: ['Stevens-Johnson Syndrome (SJS) / life-threatening rash', 'Hypersensitivity reactions', 'Rare aseptic meningitis'],
+        monitoring: ['Close clinical inspection for ANY rash during titration', 'Suicidal ideation & mood monitoring', 'Routine serum drug levels not standard'],
+        pearls: 'NOT effective for acute mania. Slow titration is mandatory to minimize SJS risk. Reduce doses by 50% if co-prescribed with valproate/divalproex.',
+        profile: { sedation: 0, metabolic: 0, akathisia: 0 }
+      },
+      quetiapine: {
+        id: 'quetiapine',
+        name: 'Quetiapine',
+        brand: 'Seroquel / Seroquel XR',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '1st-Line (Mono / Combo)', fda: true },
+          bp1_dep: { rank: '1st-Line', fda: true },
+          bp2_dep: { rank: '1st-Line', fda: true },
+          maintenance: { rank: '1st-Line', fda: true }
+        },
+        dosing: [
+          { label: 'Acute Mania (IR)', value: 'Days 1–4: 100, 200, 300, 400 mg/day divided BID → target 400–800 mg/day (max 800 mg)' },
+          { label: 'Acute Mania (XR)', value: '300 mg Day 1, 600 mg Day 2 → 400–800 mg/day once daily' },
+          { label: 'Bipolar Depression', value: 'Start 50 mg/day → titrate to 300 mg once daily (max 300 mg/day)' }
+        ],
+        toxicity: 'Higher doses increase sedation, orthostasis, and metabolic burden.',
+        commonSE: ['Drowsiness / sedation (52% in XR depression trials vs 13% placebo)', 'Dry mouth (37%)', 'Dizziness / orthostasis', 'Constipation', 'Weight gain'],
+        seriousSE: ['Dyslipidemia & hyperglycemia / metabolic syndrome', 'Tardive dyskinesia (class warning)', 'Increased mortality in elderly dementia-related psychosis'],
+        monitoring: ['Weight / BMI & waist circumference', 'Fasting glucose / HbA1c', 'Fasting lipid panel', 'Blood pressure / orthostasis'],
+        pearls: 'One of only TWO agents FDA-approved for BOTH Bipolar I and Bipolar II depression (along with lumateperone), and 1st-line across mania and maintenance. High sedation is the main limiting factor.',
+        profile: { sedation: 3, metabolic: 3, akathisia: 1 }
+      },
+      lurasidone: {
+        id: 'lurasidone',
+        name: 'Lurasidone',
+        brand: 'Latuda',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: 'Not 1st-Line', fda: false },
+          bp1_dep: { rank: '1st-Line (Mono / +Li or DVP)', fda: true },
+          bp2_dep: { rank: 'Off-label', fda: false },
+          maintenance: { rank: 'Adjunctive Option', fda: false }
+        },
+        dosing: [
+          { label: 'Initial Dose', value: '20 mg once daily (no initial titration required)' },
+          { label: 'Target / Effective Range', value: '20–120 mg once daily' },
+          { label: 'Pediatric BD-I Dep (10–17y)', value: 'FDA-approved as monotherapy' }
+        ],
+        toxicity: 'Akathisia and EPS increase at higher doses.',
+        commonSE: ['Akathisia (inner restlessness)', 'Extrapyramidal symptoms (EPS)', 'Somnolence / sleepiness'],
+        seriousSE: ['Tardive dyskinesia (class warning)', 'Metabolic changes (lower risk than quetiapine/olanzapine)'],
+        monitoring: ['Akathisia & EPS screening', 'Baseline and follow-up metabolic panel & weight'],
+        pearls: 'Strong 1st-line choice for Bipolar I depression (monotherapy or adjunct to lithium/divalproex) when metabolic/weight preservation is a priority. Also 1st-line in pediatric bipolar depression.',
+        profile: { sedation: 1, metabolic: 1, akathisia: 2 }
+      },
+      cariprazine: {
+        id: 'cariprazine',
+        name: 'Cariprazine',
+        brand: 'Vraylar',
+        drugClass: 'SGA (D2/D3 & 5-HT1A Partial Agonist)',
+        phases: {
+          mania: { rank: '1st-Line (Manic / Mixed)', fda: true },
+          bp1_dep: { rank: '1st-Line (Updated CANMAT)', fda: true },
+          bp2_dep: { rank: 'Off-label', fda: false },
+          maintenance: { rank: 'Emerging / Continuation', fda: false }
+        },
+        dosing: [
+          { label: 'Acute Mania / Mixed', value: '1.5 mg Day 1 → 3 mg Day 2; target 3–6 mg once daily (max 6 mg)' },
+          { label: 'Bipolar I Depression', value: 'Start 1.5 mg once daily; optional increase to 3 mg on Day 15' }
+        ],
+        toxicity: 'Active metabolites have a very long half-life; adverse effects may emerge weeks after initiation or dose increase.',
+        commonSE: ['Akathisia / restlessness', 'Nausea', 'Extrapyramidal symptoms (EPS)'],
+        seriousSE: ['Delayed-onset akathisia/EPS due to long half-life', 'Class metabolic & tardive dyskinesia warnings'],
+        monitoring: ['Monitor for delayed akathisia/EPS for several weeks after changes', 'Metabolic panel & weight'],
+        pearls: 'Covers BOTH Bipolar I manic/mixed episodes and Bipolar I depression with favorable metabolic tolerability. Watch for delayed akathisia weeks into treatment.',
+        profile: { sedation: 1, metabolic: 1, akathisia: 3 }
+      },
+      lumateperone: {
+        id: 'lumateperone',
+        name: 'Lumateperone',
+        brand: 'Caplyta',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: 'Not Indicated', fda: false },
+          bp1_dep: { rank: '2nd-Line (Updated CANMAT)', fda: true },
+          bp2_dep: { rank: 'FDA-Approved (Mono / +Li or DVP)', fda: true },
+          maintenance: { rank: 'Continuation', fda: false }
+        },
+        dosing: [
+          { label: 'Adult Bipolar I or II Depression', value: '42 mg once daily (no titration required)' },
+          { label: 'Use Mode', value: 'Monotherapy or adjunct to lithium or valproate' }
+        ],
+        toxicity: 'Standard antipsychotic class precautions.',
+        commonSE: ['Somnolence / sedation', 'Dizziness', 'Nausea', 'Dry mouth'],
+        seriousSE: ['Class SGA warnings (orthostasis, metabolic monitoring, elderly dementia mortality warning)'],
+        monitoring: ['Standard antipsychotic clinical & metabolic follow-up'],
+        pearls: 'One of only TWO medications FDA-approved for Bipolar II depression (as well as Bipolar I depression), with single-dose 42 mg simplicity and favorable metabolic tolerability.',
+        profile: { sedation: 2, metabolic: 1, akathisia: 1 }
+      },
+      ofc: {
+        id: 'ofc',
+        name: 'Olanzapine-Fluoxetine',
+        brand: 'Symbyax',
+        drugClass: 'SGA + SSRI Combination',
+        phases: {
+          mania: { rank: 'Avoid (Contains SSRI)', fda: false },
+          bp1_dep: { rank: '2nd-Line', fda: true },
+          bp2_dep: { rank: 'Off-label', fda: false },
+          maintenance: { rank: 'Not Preferred Long-Term', fda: false }
+        },
+        dosing: [
+          { label: 'Initial Dose', value: 'One capsule once daily in the evening' },
+          { label: 'Population', value: 'FDA-approved for acute Bipolar I depression (adults & ages 10–17)' }
+        ],
+        toxicity: 'Pronounced metabolic burden limits long-term use.',
+        commonSE: ['Weight gain & increased appetite', 'Sedation / fatigue', 'Dry mouth', 'Peripheral edema', 'Tremor'],
+        seriousSE: ['Marked metabolic syndrome (hyperglycemia, dyslipidemia)', 'Class antidepressant & antipsychotic warnings'],
+        monitoring: ['Frequent weight/BMI', 'Fasting glucose & lipid panel'],
+        pearls: 'The ONLY FDA-approved bipolar depression option containing an antidepressant — paired with olanzapine to protect against manic switch. Ranked 2nd-line primarily due to weight/metabolic side effects.',
+        profile: { sedation: 3, metabolic: 3, akathisia: 1 }
+      },
+      aripiprazole: {
+        id: 'aripiprazole',
+        name: 'Aripiprazole',
+        brand: 'Abilify / Maintena / Asimtufii',
+        drugClass: 'SGA (D2/D3 Partial Agonist)',
+        phases: {
+          mania: { rank: '1st-Line (Mono / Combo)', fda: true },
+          bp1_dep: { rank: 'Not Effective', fda: false },
+          bp2_dep: { rank: 'Not Effective', fda: false },
+          maintenance: { rank: '1st-Line (Manic Pole / LAI)', fda: true }
+        },
+        dosing: [
+          { label: 'Acute Mania (Monotherapy)', value: 'Start & target 15 mg once daily (max 30 mg/day)' },
+          { label: 'Adjunct to Li/DVP', value: 'Start 10–15 mg once daily; wait ≥2 weeks before increases' },
+          { label: 'LAI Maintenance', value: 'Abilify Maintena (monthly) or Asimtufii (two-monthly) labeled in US' }
+        ],
+        toxicity: 'Doses >15 mg/day increase insomnia, headache, and akathisia without clear added efficacy in many patients.',
+        commonSE: ['Akathisia / restlessness', 'Insomnia', 'Headache'],
+        seriousSE: ['Severe akathisia', 'Tardive dyskinesia (class warning)'],
+        monitoring: ['Akathisia & restlessness assessment', 'Baseline & periodic metabolic panel (lower weight/glucose/prolactin risk than risperidone)'],
+        pearls: 'Prevents manic relapse in maintenance but has NOT been shown to prevent bipolar depressive episodes. Avoid as monotherapy when depressive polarity predominates.',
+        profile: { sedation: 0, metabolic: 1, akathisia: 3 }
+      },
+      risperidone: {
+        id: 'risperidone',
+        name: 'Risperidone',
+        brand: 'Risperdal',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '1st-Line (Mono / Combo)', fda: true },
+          bp1_dep: { rank: 'Not Recommended', fda: false },
+          bp2_dep: { rank: 'Not Recommended', fda: false },
+          maintenance: { rank: '2nd/3rd-Line (LAI)', fda: true }
+        },
+        dosing: [
+          { label: 'Initial Dose', value: '2–3 mg once daily' },
+          { label: 'Titration', value: 'Adjust by 1 mg/day at intervals ≥24 hours' },
+          { label: 'Target / Studied Range', value: '1–6 mg/day (mania)' }
+        ],
+        toxicity: 'Dose-dependent EPS and hyperprolactinemia.',
+        commonSE: ['EPS / akathisia', 'Hyperprolactinemia (galactorrhea, amenorrhea, sexual dysfunction)', 'Sedation', 'Weight gain', 'Orthostasis'],
+        seriousSE: ['Marked hyperprolactinemia', 'Metabolic syndrome', 'Tardive dyskinesia'],
+        monitoring: ['EPS / akathisia', 'Prolactin-related symptoms', 'Weight, fasting glucose & lipids'],
+        pearls: 'Strong, rapid antimanic and antipsychotic efficacy — especially useful in severe acute mania with psychotic features, alone or combined with lithium/divalproex.',
+        profile: { sedation: 2, metabolic: 2, akathisia: 3 }
+      },
+      asenapine: {
+        id: 'asenapine',
+        name: 'Asenapine',
+        brand: 'Saphris',
+        drugClass: 'Second-Generation Antipsychotic (Sublingual)',
+        phases: {
+          mania: { rank: '1st-Line (Mono / Combo)', fda: true },
+          bp1_dep: { rank: '3rd-Line (Adjunct)', fda: false },
+          bp2_dep: { rank: 'Off-label', fda: false },
+          maintenance: { rank: '1st-Line', fda: false }
+        },
+        dosing: [
+          { label: 'Monotherapy (Mania/Mixed)', value: 'Initial 10 mg BID sublingually (range 5–10 mg BID; max 10 mg BID)' },
+          { label: 'Adjunct to Li/DVP', value: 'Initial 5 mg BID sublingually (range 5–10 mg BID)' }
+        ],
+        toxicity: 'Reduce to 5 mg BID if tolerability issues emerge.',
+        commonSE: ['Somnolence / sedation', 'Dizziness', 'Oral hypoesthesia (sublingual numbness)', 'Akathisia', 'Weight gain'],
+        seriousSE: ['Hypersensitivity reactions', 'Class metabolic & tardive dyskinesia warnings'],
+        monitoring: ['Metabolic labs & weight', 'EPS/akathisia', 'Sublingual administration adherence'],
+        pearls: '1st-line CANMAT option for acute mania/mixed episodes (monotherapy or adjunct to Li/DVP) with maintenance support.',
+        profile: { sedation: 2, metabolic: 2, akathisia: 2 }
+      },
+      olanzapine: {
+        id: 'olanzapine',
+        name: 'Olanzapine',
+        brand: 'Zyprexa',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '2nd-Line (High Efficacy)', fda: true },
+          bp1_dep: { rank: '3rd-Line Mono (2nd as OFC)', fda: false },
+          bp2_dep: { rank: 'Not Preferred', fda: false },
+          maintenance: { rank: '2nd-Line', fda: true }
+        },
+        dosing: [
+          { label: 'Initial Dose (Mania/Mixed)', value: '10–15 mg once daily' },
+          { label: 'Effective Range / Max', value: '5–20 mg once daily (adjust by 5 mg ≥24h apart)' }
+        ],
+        toxicity: 'High metabolic risk limits long-term first-line placement despite strong acute efficacy.',
+        commonSE: ['Pronounced weight gain', 'Sedation / somnolence', 'Increased appetite', 'Dry mouth'],
+        seriousSE: ['Dyslipidemia & hyperglycemia / new-onset diabetes', 'Tardive dyskinesia'],
+        monitoring: ['Rigorous weight/BMI tracking', 'Fasting glucose / HbA1c', 'Fasting lipid panel'],
+        pearls: 'Highly effective for acute severe mania and psychosis, but ranked 2nd-line by CANMAT/ISBD because of substantial weight gain and metabolic burden.',
+        profile: { sedation: 3, metabolic: 3, akathisia: 1 }
+      }
+    };
+
+    const DIAGNOSIS_NODES = {
+      bipolar1: {
+        id: 'bipolar1',
+        title: 'Bipolar I Disorder',
+        tag: 'Threshold Mania',
+        color: 'amber',
+        summary: '≥1 manic episode lasting ≥7 days, OR any duration if hospitalization or psychosis occurs.',
+        criteria: [
+          'Elevated, expansive, or irritable mood + persistently increased energy/activity for ≥7 days (most of day, nearly every day).',
+          'Marked functional impairment in work, relationships, judgment, or safety — OR psychotic features / hospitalization (any duration).',
+          'Major depressive episode is common (~60% of manic episodes immediately precede MDE) but NOT required for diagnosis.',
+          '90% of patients with a single manic episode go on to have recurrent mood episodes.'
+        ],
+        defaultPresentation: 'mania'
+      },
+      bipolar2: {
+        id: 'bipolar2',
+        title: 'Bipolar II Disorder',
+        tag: 'Hypomania + MDE',
+        color: 'violet',
+        summary: '≥1 hypomanic episode (≥4 consecutive days) AND ≥1 major depressive episode (≥2 weeks). Never full mania.',
+        criteria: [
+          'Hypomania lasts ≥4 consecutive days: noticeable change in mood/energy, but ordinary functioning continues without hospitalization or psychosis.',
+          'At least one Major Depressive Episode (≥2 weeks) is required.',
+          'Not merely a "milder" form: patients spend substantial time depressed, often misdiagnosed as MDD for years.',
+          '5–15% of Bipolar II diagnoses eventually convert to Bipolar I if a full manic episode emerges.'
+        ],
+        defaultPresentation: 'bp2_dep'
+      },
+      cyclothymia: {
+        id: 'cyclothymia',
+        title: 'Cyclothymic Disorder',
+        tag: 'Subthreshold ≥2 yrs',
+        color: 'sky',
+        summary: '≥2 years (1 year in youth) of fluctuating hypomanic and depressive symptoms never meeting full episode criteria.',
+        criteria: [
+          'Chronic fluctuating mood elevation and low mood below full syndromal thresholds.',
+          'Monitor prospectively with daily mood/sleep charting — some patients progress to Bipolar I or II.',
+          'Psychoeducation, sleep/circadian stabilization, and cautious pharmacotherapy if functionally impairing.'
+        ],
+        defaultPresentation: 'maintenance'
+      },
+      ruleout: {
+        id: 'ruleout',
+        title: 'Key Differential Rule-Outs',
+        tag: 'Diagnostic Safeguard',
+        color: 'rose',
+        summary: 'Always exclude substance/medication-induced mania, organic medical causes, BPD, and primary psychotic disorders.',
+        criteria: [
+          'Substance/Medication-Induced: Stimulants, corticosteroids, L-dopa, illicit drugs, or antidepressants.',
+          'Organic / Medical: Thyroid dysfunction, neurological/medical workup — especially for first manic episode after age 50.',
+          'Borderline Personality Disorder: Early-onset interpersonal/self-image instability & abandonment fears; true euphoria & prolonged well-functioning intervals are rare.',
+          'Schizoaffective / Schizophrenia: Psychotic symptoms persisting in the absence of prominent mood episodes.'
+        ],
+        defaultPresentation: 'mania'
+      }
+    };
+
+    const PRESENTATION_NODES = {
+      mania: {
+        id: 'mania',
+        title: 'Acute Mania / Hypomania',
+        badge: 'Elevated Pole',
+        accent: 'amber',
+        summary: 'Rapid mood stabilization, sleep restoration, and safety. Discontinue any active antidepressants or stimulants immediately.',
+        monotherapy: ['lithium', 'quetiapine', 'divalproex', 'asenapine', 'aripiprazole', 'risperidone', 'cariprazine'],
+        comboNote: 'Combination therapy (Quetiapine, Aripiprazole, Risperidone, or Asenapine + Lithium or Divalproex) yields ~20% higher response rates in severe or urgent mania.',
+        secondLine: ['olanzapine'],
+        avoid: 'STOP antidepressants immediately. Lamotrigine is NOT effective for acute mania.'
+      },
+      bp1_dep: {
+        id: 'bp1_dep',
+        title: 'Acute Bipolar I Depression',
+        badge: 'Depressive Pole (BD-I)',
+        accent: 'indigo',
+        summary: 'Prioritize agents with proven efficacy and low switch risk. Never use antidepressant monotherapy in Bipolar I.',
+        monotherapy: ['quetiapine', 'lithium', 'lamotrigine', 'cariprazine', 'lurasidone'],
+        comboNote: 'Lurasidone + Lithium/Divalproex is a top CANMAT 1st-line option. Lumateperone and Olanzapine-Fluoxetine (OFC) are FDA-approved (CANMAT 2nd-line).',
+        secondLine: ['lumateperone', 'ofc', 'divalproex'],
+        avoid: 'AVOID antidepressant monotherapy in Bipolar I due to high risk of manic switch and rapid cycling.'
+      },
+      bp2_dep: {
+        id: 'bp2_dep',
+        title: 'Acute Bipolar II Depression',
+        badge: 'Depressive Pole (BD-II)',
+        accent: 'violet',
+        summary: 'Only Quetiapine and Lumateperone carry explicit FDA approval for Bipolar II depression; CANMAT also supports Lithium and Lamotrigine.',
+        monotherapy: ['quetiapine', 'lumateperone', 'lamotrigine', 'lithium'],
+        comboNote: 'Consider tolerability and long-term maintenance polarity; adjunctive SSRIs/bupropion only with mood-stabilizing coverage and close switch monitoring.',
+        secondLine: ['divalproex'],
+        avoid: 'Screen carefully for subsyndromal hypomania or mixed features before considering any adjunctive antidepressant.'
+      },
+      maintenance: {
+        id: 'maintenance',
+        title: 'Maintenance & Relapse Prevention',
+        badge: 'Long-Term Stability',
+        accent: 'emerald',
+        summary: 'Continue the acute-phase regimen that achieved remission, tailored to predominant polarity (manic vs. depressive).',
+        monotherapy: ['lithium', 'quetiapine', 'lamotrigine', 'divalproex', 'aripiprazole', 'asenapine'],
+        comboNote: 'Polarity matching: Lithium & Quetiapine protect both poles; Lamotrigine excels at depressive relapse prevention; Aripiprazole (incl. LAI) prevents manic relapse only.',
+        secondLine: ['olanzapine', 'risperidone'],
+        avoid: 'Avoid abrupt discontinuation of lithium or mood stabilizers (high rebound relapse risk).'
+      }
+    };
+
+    const RESPONSE_BRANCHES = {
+      full: {
+        id: 'full',
+        label: 'Full Response',
+        icon: 'check-circle-2',
+        tone: 'emerald',
+        headline: 'Transition to Maintenance & Relapse Prevention',
+        steps: [
+          'Continue the acute regimen that achieved stabilization rather than switching unnecessarily.',
+          'Optimize to maintenance target levels (e.g., Lithium 0.4–0.8 mEq/L depending on relapse history).',
+          'Add adjunctive psychoeducation, sleep/circadian regularity, and prospective mood charting.'
+        ],
+        suggestedDrugs: ['lithium', 'quetiapine', 'lamotrigine', 'aripiprazole']
+      },
+      partial: {
+        id: 'partial',
+        label: 'Partial Response',
+        icon: 'trending-up',
+        tone: 'amber',
+        headline: 'Optimize Dose / Serum Level or Augment (Combination Therapy)',
+        steps: [
+          'Verify adherence and optimize dose/trough level (Lithium 0.8–1.0 in mania; Divalproex ~85–100 mcg/mL).',
+          'For acute mania: Combine an SGA (Quetiapine, Aripiprazole, Risperidone, or Asenapine) with Lithium or Divalproex (~20% higher response).',
+          'For bipolar depression: Combine Lurasidone or Lumateperone with Lithium/Divalproex, or add Lamotrigine (halve dose if on Divalproex).'
+        ],
+        suggestedDrugs: ['lithium', 'divalproex', 'lurasidone', 'quetiapine']
+      },
+      nonresponse: {
+        id: 'nonresponse',
+        label: 'Non-Response',
+        icon: 'refresh-cw',
+        tone: 'indigo',
+        headline: 'Re-Verify Diagnosis & Switch Pharmacologic Class',
+        steps: [
+          'Re-check adherence, substance use, thyroid status, and hidden mixed features.',
+          'Switch to an alternative 1st-line class (e.g., Lithium ↔ Divalproex, or switch across SGA receptor profiles).',
+          'For refractory severe mania or severe/suicidal bipolar depression: consider 2nd/3rd-line options including ECT or Clozapine (mania).'
+        ],
+        suggestedDrugs: ['cariprazine', 'olanzapine', 'ofc', 'lithium']
+      },
+      sideeffects: {
+        id: 'sideeffects',
+        label: 'Intolerable Side Effects',
+        icon: 'shield-alert',
+        tone: 'orange',
+        headline: 'Targeted Tolerability-Driven Pivot',
+        steps: [
+          'Weight gain / metabolic burden (Olanzapine, Quetiapine, Divalproex) → Pivot to Lurasidone, Cariprazine, Lumateperone, Lamotrigine, or Aripiprazole.',
+          'Akathisia / EPS (Aripiprazole, Cariprazine, Lurasidone, Risperidone) → Lower dose or pivot to Quetiapine, Lumateperone, Lithium, or Lamotrigine.',
+          'Any concerning rash on Lamotrigine → Discontinue immediately and evaluate for SJS.',
+          'Lithium GI upset/tremor → Switch to SR formulation, give after meals, or target lower maintenance trough.'
+        ],
+        suggestedDrugs: ['lurasidone', 'lumateperone', 'lamotrigine', 'aripiprazole']
+      },
+      switch: {
+        id: 'switch',
+        label: 'Manic Switch / Cycling',
+        icon: 'zap',
+        tone: 'rose',
+        headline: 'Immediate Antidepressant Discontinuation & Antimanic Rescue',
+        steps: [
+          'Discontinue any antidepressant or stimulant immediately.',
+          'Initiate or optimize a 1st-line antimanic agent (Lithium, Quetiapine, Divalproex, Aripiprazole, Risperidone, or Cariprazine).',
+          'Assess sleep, thyroid panel, and substance use if rapid cycling (≥4 episodes/yr) is emerging.'
+        ],
+        suggestedDrugs: ['lithium', 'quetiapine', 'divalproex', 'risperidone']
+      }
+    };
+
+    // =========================================================================
+    // 2. CLINICAL CASE SIMULATOR VIGNETTES
+    // =========================================================================
+    const SIM_CASES = {
+      case1: {
+        id: 'case1',
+        shortTitle: 'Severe Mania + Psychosis',
+        name: 'Marcus, 28',
+        setting: 'Acute Inpatient / Urgent Consult',
+        vignette: 'Brought in after 9 days of sleeping 1–2 hours/night, pressured speech, grandiose business delusions, and impulsive spending ($18k). No prior mood stabilizer. Urine tox negative.',
+        symptoms: {
+          elevatedMood: true,
+          duration7d: true,
+          duration4d: true,
+          hospitalizationOrPsychosis: true,
+          mde2w: false,
+          subthreshold2y: false,
+          rapid4yr: false,
+          priorAdSwitch: false
+        },
+        baselineMania: 82,
+        baselineDep: 12,
+        recommendedOptions: [
+          { drugId: 'lithium', label: 'Lithium + Risperidone (1st-Line Combo)', type: 'optimal', note: 'Optimal for severe psychotic mania: combination therapy boosts response rates by ~20% and rapidly controls psychosis.' },
+          { drugId: 'quetiapine', label: 'Quetiapine 400–800 mg/day (1st-Line)', type: 'good', note: 'Strong 1st-line monotherapy for acute mania with rapid sleep restoration; watch for sedation/orthostasis.' },
+          { drugId: 'divalproex', label: 'Divalproex Oral Loading 25 mg/kg (1st-Line)', type: 'good', note: 'Rapid antimanic loading option; often paired with an SGA when psychotic features are prominent.' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Lamotrigine is NOT effective for acute mania and requires a 5-week slow titration due to SJS risk.' }
+        ]
+      },
+      case2: {
+        id: 'case2',
+        shortTitle: 'BD-II Dep (Missed as MDD)',
+        name: 'Elena, 24',
+        setting: 'Outpatient Telehealth',
+        vignette: 'Presents with 4 weeks of hypersomnia, leaden paralysis, and severe depressive symptoms. Tried 2 SSRIs in the past, both caused intense agitation and 5-day bursts of decreased sleep and racing thoughts without hospitalization. Uncle has bipolar disorder.',
+        symptoms: {
+          elevatedMood: true,
+          duration7d: false,
+          duration4d: true,
+          hospitalizationOrPsychosis: false,
+          mde2w: true,
+          subthreshold2y: false,
+          rapid4yr: false,
+          priorAdSwitch: true
+        },
+        baselineMania: 18,
+        baselineDep: 78,
+        recommendedOptions: [
+          { drugId: 'lumateperone', label: 'Lumateperone 42 mg/day (FDA BD-II)', type: 'optimal', note: 'One of only two FDA-approved agents for Bipolar II depression; no titration needed and low metabolic burden.' },
+          { drugId: 'quetiapine', label: 'Quetiapine → 300 mg/day (FDA BD-II)', type: 'optimal', note: 'CANMAT 1st-line & FDA-approved for Bipolar II depression; monitor for daytime drowsiness (52% in trials) and weight gain.' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Slow Titration (CANMAT 1st-Line)', type: 'good', note: 'Excellent long-term tolerability and depressive relapse prevention; takes 5+ weeks to reach 200 mg target.' },
+          { drugId: 'ofc', label: 'SSRI Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Antidepressant monotherapy triggered agitation/hypomania previously and risks mood destabilization.' }
+        ]
+      },
+      case3: {
+        id: 'case3',
+        shortTitle: 'BD-I Dep + Metabolic Risk',
+        name: 'David, 41',
+        setting: 'Outpatient Clinic',
+        vignette: 'History of a 2-week manic hospitalization at age 26. Now in a 3-week major depressive episode with anhedonia and psychomotor slowing. BMI 33, pre-diabetic (HbA1c 6.1%), works early mornings and cannot tolerate heavy sedation.',
+        symptoms: {
+          elevatedMood: true,
+          duration7d: true,
+          duration4d: true,
+          hospitalizationOrPsychosis: true,
+          mde2w: true,
+          subthreshold2y: false,
+          rapid4yr: false,
+          priorAdSwitch: false
+        },
+        baselineMania: 10,
+        baselineDep: 80,
+        recommendedOptions: [
+          { drugId: 'lurasidone', label: 'Lurasidone 20–120 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved & CANMAT 1st-line for BD-I depression with favorable metabolic profile and lower sedation than quetiapine.' },
+          { drugId: 'cariprazine', label: 'Cariprazine 1.5–3 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved for BD-I depression and mania with low weight/metabolic risk; monitor for delayed akathisia over weeks.' },
+          { drugId: 'lithium', label: 'Lithium (Target 0.6–0.8 mEq/L)', type: 'good', note: 'CANMAT 1st-line across both poles with strong relapse prophylaxis; check renal/TSH/calcium.' },
+          { drugId: 'ofc', label: 'Olanzapine-Fluoxetine (High Metabolic Risk)', type: 'caution', note: 'FDA-approved for BD-I depression, but pronounced weight gain and hyperglycemia make it a poor fit given pre-diabetes.' }
+        ]
+      },
+      case4: {
+        id: 'case4',
+        shortTitle: 'Mixed / Rapid Cycling',
+        name: 'Priya, 33',
+        setting: 'Outpatient Psychiatry',
+        vignette: 'Experienced 5 distinct mood episodes over the past 11 months. Currently dysphoric, tearful, and hopeless, yet sleeping only 3 hours/night with racing thoughts and severe irritability. Currently taking an SSRI started by PCP.',
+        symptoms: {
+          elevatedMood: true,
+          duration7d: true,
+          duration4d: true,
+          hospitalizationOrPsychosis: false,
+          mde2w: true,
+          subthreshold2y: false,
+          rapid4yr: true,
+          priorAdSwitch: true
+        },
+        baselineMania: 64,
+        baselineDep: 68,
+        recommendedOptions: [
+          { drugId: 'cariprazine', label: 'Stop SSRI + Cariprazine 3–6 mg/day', type: 'optimal', note: 'FDA-approved for acute mixed episodes and BD-I depression; discontinuing the SSRI is essential in rapid cycling/mixed states.' },
+          { drugId: 'quetiapine', label: 'Stop SSRI + Quetiapine', type: 'optimal', note: 'Broad-spectrum efficacy across mixed, manic, and depressive phases; helps rapidly calm agitation and insomnia.' },
+          { drugId: 'asenapine', label: 'Stop SSRI + Asenapine 5–10 mg BID', type: 'good', note: '1st-line CANMAT option for acute manic/mixed episodes.' },
+          { drugId: 'divalproex', label: 'Stop SSRI + Divalproex (Check Pregnancy)', type: 'caution', note: 'Effective for mixed mania, but MUST counsel on teratogenicity and contraception in patients of childbearing potential.' }
+        ]
+      },
+      custom: {
+        id: 'custom',
+        shortTitle: 'Custom Patient Builder',
+        name: 'Custom Clinical Case',
+        setting: 'Interactive Triage Sandbox',
+        vignette: 'Toggle any combination of symptoms and history below to watch the live DSM-5-TR diagnostic logic classify the presentation and adapt treatment options.',
+        symptoms: {
+          elevatedMood: true,
+          duration7d: false,
+          duration4d: true,
+          hospitalizationOrPsychosis: false,
+          mde2w: true,
+          subthreshold2y: false,
+          rapid4yr: false,
+          priorAdSwitch: false
+        },
+        baselineMania: 35,
+        baselineDep: 65,
+        recommendedOptions: [
+          { drugId: 'lithium', label: 'Lithium (Broad-Spectrum 1st-Line)', type: 'optimal', note: 'Gold-standard mood stabilizer across mania, bipolar depression, and maintenance.' },
+          { drugId: 'quetiapine', label: 'Quetiapine (BD-I & BD-II Broad)', type: 'optimal', note: '1st-line across acute mania, BD-I depression, BD-II depression, and maintenance.' },
+          { drugId: 'lurasidone', label: 'Lurasidone (BD-I Depression)', type: 'good', note: '1st-line BD-I depression with low metabolic risk; not 1st-line for acute mania.' },
+          { drugId: 'cariprazine', label: 'Cariprazine (Mania / Mixed / BD-I Dep)', type: 'good', note: 'Covers both poles in Bipolar I; watch for delayed akathisia.' }
+        ]
+      }
+    };
+
+    const SYMPTOM_DEFINITIONS = [
+      { key: 'elevatedMood', label: 'Elevated, expansive, or irritable mood + increased energy' },
+      { key: 'duration7d', label: 'Elevation lasted ≥7 consecutive days (marked impairment)' },
+      { key: 'duration4d', label: 'Elevation lasted ≥4 consecutive days (observable change)' },
+      { key: 'hospitalizationOrPsychosis', label: 'Psychotic features OR psychiatric hospitalization required' },
+      { key: 'mde2w', label: 'Major Depressive Episode lasting ≥2 weeks' },
+      { key: 'subthreshold2y', label: '≥2 years of subthreshold mood fluctuations only' },
+      { key: 'rapid4yr', label: '≥4 distinct mood episodes in past 12 months (Rapid Cycling)' },
+      { key: 'priorAdSwitch', label: 'Prior antidepressant-induced agitation or manic switch' }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'tree',
+      tree: {
+        diagnosis: 'bipolar1',
+        presentation: 'mania',
+        response: 'partial',
+        specifiers: { mixed: false, rapidCycling: false, psychotic: false }
+      },
+      sim: {
+        caseId: 'case1',
+        symptoms: { ...SIM_CASES.case1.symptoms },
+        selectedOptionIdx: 0,
+        outcome: 'baseline',
+        log: []
+      },
+      formulary: {
+        search: '',
+        phaseFilter: 'all'
+      },
+      inspectorDrugId: null
+    };
+
+    let trajectoryChart = null;
+
+    // =========================================================================
+    // 4. HELPER UTILITIES
+    // =========================================================================
+    function renderDrugPill(drugId, subtitle = '') {
+      const d = DRUGS[drugId];
+      if (!d) return '';
+      return `
+        <button type="button" data-inspect-drug="${d.id}" class="drug-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#072927]/90 border border-[#2b625d]/80 hover:border-[#d9936a]/80 hover:bg-[#134a46] text-left">
+          <span class="w-2 h-2 rounded-full bg-[#f2e8cf] shadow-[0_0_8px_rgba(251,191,36,0.85)] shrink-0"></span>
+          <span class="text-xs font-semibold text-[#f3f6f4]">${d.name}</span>
+          ${subtitle ? `<span class="text-[11px] text-[#8db9b3]">· ${subtitle}</span>` : ''}
+          <i data-lucide="info" class="w-3.5 h-3.5 text-[#f2e8cf] ml-0.5 shrink-0"></i>
+        </button>
+      `;
+    }
+
+    function computeWorkingDiagnosis(sym) {
+      const hasFullMania = sym.hospitalizationOrPsychosis || (sym.elevatedMood && sym.duration7d);
+      const hasHypomania = sym.elevatedMood && sym.duration4d && !hasFullMania;
+      let dx = '';
+      let tone = 'indigo';
+      let rationale = '';
+
+      if (hasFullMania) {
+        dx = 'Bipolar I Disorder';
+        tone = 'amber';
+        rationale = sym.hospitalizationOrPsychosis
+          ? 'Psychotic features or hospitalization during mood elevation establishes a full manic episode regardless of duration.'
+          : '≥7 days of elevated/irritable mood with increased energy and marked impairment meets DSM-5 criteria for Bipolar I.';
+      } else if (hasHypomania && sym.mde2w) {
+        dx = 'Bipolar II Disorder';
+        tone = 'violet';
+        rationale = '≥4 consecutive days of hypomania (no psychosis/hospitalization) plus ≥1 Major Depressive Episode (≥2 weeks) meets Bipolar II criteria.';
+      } else if (sym.subthreshold2y && !hasFullMania && !hasHypomania && !sym.mde2w) {
+        dx = 'Cyclothymic Disorder';
+        tone = 'sky';
+        rationale = '≥2 years of fluctuating hypomanic and depressive symptoms below full episode thresholds.';
+      } else if (sym.mde2w && sym.priorAdSwitch) {
+        dx = 'Unipolar Depression with High Bipolarity Suspicion';
+        tone = 'rose';
+        rationale = 'Prior antidepressant-induced agitation/switch is a strong CANMAT bipolarity indicator; probe carefully for missed hypomania and avoid unopposed SSRIs.';
+      } else if (sym.mde2w) {
+        dx = 'Major Depressive Episode (Screen for Bipolarity)';
+        tone = 'slate';
+        rationale = 'No threshold manic or hypomanic history toggled yet. Check family history, age of onset (<25), and atypical features before diagnosing unipolar MDD.';
+      } else {
+        dx = 'Subsyndromal / Incomplete Presentation';
+        tone = 'slate';
+        rationale = 'Toggle symptom duration and episode criteria above to classify Bipolar I, Bipolar II, or Cyclothymic Disorder.';
+      }
+
+      const specifiers = [];
+      if (sym.rapid4yr) specifiers.push('With Rapid Cycling (≥4 ep/yr)');
+      if (sym.hospitalizationOrPsychosis) specifiers.push('With Psychotic Features / Severe');
+      if (sym.elevatedMood && sym.mde2w) specifiers.push('Check for Mixed Features');
+
+      return { dx, tone, rationale, specifiers };
+    }
+
+    // =========================================================================
+    // 5. RENDER: DECISION TREE VIEW
+    // =========================================================================
+    function renderDecisionTree() {
+      const dx = DIAGNOSIS_NODES[state.tree.diagnosis];
+      const pres = PRESENTATION_NODES[state.tree.presentation];
+      const resp = RESPONSE_BRANCHES[state.tree.response];
+
+      // Breadcrumb
+      document.getElementById('tree-breadcrumb').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-[#f2e8cf]/15 border border-[#f2e8cf]/35 text-[#f2e8cf] text-xs font-bold">${dx.title}</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[#6fa09a]"></i>
+        <span class="px-2.5 py-1 rounded-lg bg-[#d9936a]/20 border border-[#d9936a]/40 text-[#f2e8cf] text-xs font-bold">${pres.title}</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[#6fa09a]"></i>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold">${resp.label}</span>
+      `;
+
+      // Specifier buttons styling
+      document.querySelectorAll('.spec-btn').forEach(btn => {
+        const key = btn.dataset.specifier;
+        const active = state.tree.specifiers[key];
+        btn.className = active
+          ? 'spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 bg-[#d9936a]/20 text-[#f2e8cf] border-[#d9936a]/75 shadow-[0_0_16px_-4px_rgba(245,158,11,0.6)]'
+          : 'spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:border-[#d9936a]/50 hover:text-[#f2e8cf]';
+      });
+
+      // Stage 1: Diagnosis Nodes
+      document.getElementById('stage1-nodes').innerHTML = Object.values(DIAGNOSIS_NODES).map(node => {
+        const active = state.tree.diagnosis === node.id;
+        return `
+          <button type="button" data-tree-dx="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-sm font-bold ${active ? 'text-white' : 'text-[#e5efec]'}">${node.title}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-[#f2e8cf] text-[#062321]' : 'bg-[#103f3c] text-[#8db9b3]'}">${node.tag}</span>
+            </div>
+            <p class="text-xs text-[#8db9b3] leading-relaxed">${node.summary}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Stage 2: Presentation Nodes
+      document.getElementById('stage2-nodes').innerHTML = Object.values(PRESENTATION_NODES).map(node => {
+        const active = state.tree.presentation === node.id;
+        return `
+          <button type="button" data-tree-pres="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#d9936a]/80 bg-[#d9936a]/15 glow-amber' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-sm font-bold ${active ? 'text-white' : 'text-[#e5efec]'}">${node.title}</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-[#d9936a] text-[#062321]' : 'bg-[#103f3c] text-[#8db9b3]'}">${node.badge}</span>
+            </div>
+            <p class="text-xs text-[#8db9b3] leading-relaxed line-clamp-2">${node.summary}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Stage 3: Treatment Selection
+      document.getElementById('stage3-content').innerHTML = `
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">1st-Line Agents (Click any drug to inspect)</div>
+          <div class="flex flex-wrap gap-2">
+            ${pres.monotherapy.map(id => renderDrugPill(id)).join('')}
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#124542]/70 border border-[#7bb4ad]/30 text-xs text-[#e8f1ee] leading-relaxed">
+          <strong class="font-semibold text-[#f2e8cf]">Combination &amp; Polarity Note:</strong> ${pres.comboNote}
+        </div>
+        ${pres.secondLine.length ? `
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">2nd-Line / Alternative Agents</div>
+            <div class="flex flex-wrap gap-2">
+              ${pres.secondLine.map(id => renderDrugPill(id)).join('')}
+            </div>
+          </div>
+        ` : ''}
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+          <span><strong class="text-rose-300">Clinical Safeguard:</strong> ${pres.avoid}</span>
+        </div>
+      `;
+
+      // Stage 4: Response Branches
+      document.getElementById('stage4-nodes').innerHTML = Object.values(RESPONSE_BRANCHES).map(branch => {
+        const active = state.tree.response === branch.id;
+        return `
+          <button type="button" data-tree-resp="${branch.id}" class="px-3 py-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${active ? 'border-rose-400/70 bg-rose-500/20 text-rose-100 glow-rose' : 'border-[#22524e]/70 bg-[#06211f] text-[#c9deda] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+            <i data-lucide="${branch.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">${branch.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('stage4-pivot-box').innerHTML = `
+        <div class="font-bold text-white mb-2 flex items-center gap-1.5">
+          <i data-lucide="corner-down-right" class="w-4 h-4 text-[#f2e8cf]"></i>
+          ${resp.headline}
+        </div>
+        <ul class="space-y-1.5 text-xs text-[#c9deda] list-disc pl-4 mb-3 leading-relaxed">
+          ${resp.steps.map(s => `<li>${s}</li>`).join('')}
+        </ul>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold text-[#8db9b3] mr-1">Key Pivot Agents:</span>
+          ${resp.suggestedDrugs.map(id => renderDrugPill(id)).join('')}
+        </div>
+      `;
+
+      // Right Panel: Clinical Detail Inspector (Warm Cream High-Contrast Card)
+      document.getElementById('tree-detail-panel').innerHTML = `
+        <div class="flex items-start justify-between gap-2 border-b border-[#072624]/15 pb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-[#145853]">Selected Diagnosis &amp; Phase Brief</span>
+            <h3 class="text-xl font-extrabold text-[#062321] mt-0.5 tracking-tight">${dx.title}</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#062321] text-[#f3ead3] shrink-0">${dx.tag}</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#1a5954]">DSM-5-TR Key Criteria &amp; Course</h4>
+          <ul class="space-y-2 text-xs text-[#0e3633] leading-relaxed font-medium">
+            ${dx.criteria.map(c => `
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-[#b85d33] shrink-0 mt-0.5"></i>
+                <span>${c}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div class="pt-3 border-t border-[#072624]/15 space-y-1.5">
+          <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#b85d33]">Current Focus: ${pres.title}</h4>
+          <p class="text-xs text-[#0e3633] leading-relaxed font-medium">${pres.summary}</p>
+        </div>
+      `;
+
+      // Specifier Alerts
+      const activeSpecs = [];
+      if (state.tree.specifiers.mixed) {
+        activeSpecs.push('<strong class="text-[#f2e8cf]">Mixed Features Active:</strong> Avoid antidepressant monotherapy (destabilizes mood). Favor broad-spectrum agents with mixed-episode evidence such as Cariprazine, Asenapine, Quetiapine, or Divalproex.');
+      }
+      if (state.tree.specifiers.rapidCycling) {
+        activeSpecs.push('<strong class="text-[#f2e8cf]">Rapid Cycling (≥4 episodes/yr):</strong> Discontinue antidepressants, screen thyroid function (TSH), evaluate sleep disruption and substance use, and prioritize Lithium, Divalproex, Quetiapine, or Lamotrigine.');
+      }
+      if (state.tree.specifiers.psychotic) {
+        activeSpecs.push('<strong class="text-[#f2e8cf]">Psychotic Features Active:</strong> Automatically establishes Bipolar I mania (never hypomania). Favor combination therapy (Lithium or Divalproex + Risperidone, Quetiapine, Olanzapine, or Aripiprazole) for faster stabilization.');
+      }
+      const alertsBox = document.getElementById('tree-specifier-alerts');
+      if (activeSpecs.length > 0) {
+        alertsBox.classList.remove('hidden');
+        alertsBox.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#e8b490] flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            Active Specifier Adjustments
+          </div>
+          <ul class="space-y-2 text-xs text-[#f5e7dc]/90 leading-relaxed">
+            ${activeSpecs.map(msg => `<li>${msg}</li>`).join('')}
+          </ul>
+        `;
+      } else {
+        alertsBox.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. RENDER: CASE SIMULATOR VIEW
+    // =========================================================================
+    function renderSimulator() {
+      const currentCase = SIM_CASES[state.sim.caseId];
+      const dxResult = computeWorkingDiagnosis(state.sim.symptoms);
+
+      // Case selector buttons
+      document.getElementById('sim-case-buttons').innerHTML = Object.values(SIM_CASES).map(c => {
+        const active = state.sim.caseId === c.id;
+        return `
+          <button type="button" data-sim-case="${c.id}" class="text-left p-3 rounded-xl border transition ${active ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+            <div class="text-xs font-bold ${active ? 'text-white' : 'text-[#e5efec]'} truncate">${c.shortTitle}</div>
+            <div class="text-[11px] text-[#8db9b3] truncate mt-0.5">${c.name} · ${c.setting}</div>
+          </button>
+        `;
+      }).join('');
+
+      // Patient Card (High-Contrast Warm Cream)
+      document.getElementById('sim-patient-card').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-[#b85d33]">${currentCase.setting}</span>
+            <h3 class="text-xl font-extrabold text-[#062321] mt-0.5">${currentCase.name}</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#062321] text-[#f3ead3]">${currentCase.shortTitle}</span>
+        </div>
+        <p class="text-xs text-[#0e3633] leading-relaxed font-medium bg-white/65 p-3.5 rounded-xl border border-[#072624]/15">${currentCase.vignette}</p>
+      `;
+
+      // Symptom Toggles
+      document.getElementById('sim-symptom-toggles').innerHTML = SYMPTOM_DEFINITIONS.map(item => {
+        const checked = !!state.sim.symptoms[item.key];
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-[#103f3c]/60 cursor-pointer transition">
+            <input type="checkbox" data-sim-symptom="${item.key}" ${checked ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-[#3c7b75] bg-[#09302e] text-orange-500 focus:ring-[#f2e8cf]" />
+            <span class="text-xs ${checked ? 'font-semibold text-white' : 'text-[#8db9b3]'}">${item.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      // Live Working Diagnosis Output
+      const toneStyles = {
+        amber: 'bg-[#d9936a]/15 border-[#d9936a]/50 text-[#f5e7dc]',
+        violet: 'bg-violet-500/15 border-violet-400/40 text-violet-100',
+        sky: 'bg-sky-500/15 border-sky-400/40 text-sky-100',
+        rose: 'bg-rose-500/15 border-rose-400/40 text-rose-100',
+        slate: 'bg-[#09302e] border-[#2b625d] text-[#e5efec]',
+        indigo: 'bg-[#f2e8cf]/12 border-[#f2e8cf]/40 text-[#e8f1ee]'
+      };
+      document.getElementById('sim-dx-output').className = `mt-3 p-3.5 rounded-xl border text-xs leading-relaxed ${toneStyles[dxResult.tone] || toneStyles.slate}`;
+      document.getElementById('sim-dx-output').innerHTML = `
+        <div class="font-bold text-sm text-white mb-1">Working Diagnosis: ${dxResult.dx}</div>
+        <p class="opacity-90">${dxResult.rationale}</p>
+        ${dxResult.specifiers.length ? `
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            ${dxResult.specifiers.map(s => `<span class="px-2 py-0.5 rounded-full bg-[#051b19]/85 border border-white/15 text-[11px] font-semibold">${s}</span>`).join('')}
+          </div>
+        ` : ''}
+      `;
+
+      // Regimen Options
+      const options = currentCase.recommendedOptions;
+      document.getElementById('sim-regimen-options').innerHTML = options.map((opt, idx) => {
+        const selected = state.sim.selectedOptionIdx === idx;
+        const badgeClass = opt.type === 'optimal'
+          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+          : opt.type === 'pitfall'
+            ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
+            : opt.type === 'caution'
+              ? 'bg-[#d9936a]/20 text-[#e8b490] border border-[#d9936a]/40'
+              : 'bg-[#f2e8cf]/15 text-[#f2e8cf] border border-[#f2e8cf]/35';
+        const badgeText = opt.type === 'optimal' ? 'Optimal' : opt.type === 'pitfall' ? 'Pitfall Test' : opt.type === 'caution' ? 'Caution' : '1st-Line';
+        return `
+          <div class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 ${selected ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d]'}">
+            <button type="button" data-sim-option="${idx}" class="text-left space-y-1.5 w-full">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">${opt.label}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${badgeClass}">${badgeText}</span>
+              </div>
+            </button>
+            <div class="flex items-center justify-between pt-1.5 border-t border-[#22524e]/70">
+              <span class="text-[11px] ${selected ? 'text-[#e8b490] font-medium' : 'text-[#8db9b3]'}">${selected ? 'Active regimen' : 'Click to prescribe'}</span>
+              <button type="button" data-inspect-drug="${opt.drugId}" class="text-[11px] font-semibold text-[#e8b490] hover:text-[#f2e8cf] flex items-center gap-1">
+                <i data-lucide="pill" class="w-3 h-3"></i>
+                Drug Info
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Selected Regimen Feedback
+      const activeOpt = options[state.sim.selectedOptionIdx] || options[0];
+      const fbEl = document.getElementById('sim-regimen-feedback');
+      fbEl.classList.remove('hidden');
+      const fbColor = activeOpt.type === 'pitfall'
+        ? 'bg-rose-500/15 border-rose-400/40 text-rose-100'
+        : activeOpt.type === 'caution'
+          ? 'bg-[#d9936a]/15 border-[#d9936a]/50 text-[#f5e7dc]'
+          : 'bg-emerald-500/15 border-emerald-400/35 text-emerald-100';
+      fbEl.className = `p-3.5 rounded-xl text-xs leading-relaxed border ${fbColor}`;
+      fbEl.innerHTML = `<strong class="text-white">Clinical Rationale:</strong> ${activeOpt.note}`;
+
+      // Outcome Buttons
+      const outcomes = [
+        { id: 'baseline', label: 'Week 0 Baseline' },
+        { id: 'full', label: 'Full Remission' },
+        { id: 'partial', label: 'Partial Response' },
+        { id: 'nonresponse', label: 'Non-Response' },
+        { id: 'sideeffects', label: 'Intolerable Side Effect' },
+        { id: 'switch', label: 'Manic Switch!' }
+      ];
+      document.getElementById('sim-outcome-buttons').innerHTML = outcomes.map(o => {
+        const active = state.sim.outcome === o.id;
+        return `
+          <button type="button" data-sim-outcome="${o.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-[#f2e8cf] text-[#062321] border-[#f2e8cf] shadow-md shadow-black/25' : 'bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:bg-[#103f3c] hover:text-white'}">
+            ${o.label}
+          </button>
+        `;
+      }).join('');
+
+      // Pivot Guidance Card
+      const pivotCard = document.getElementById('sim-pivot-card');
+      if (state.sim.outcome === 'baseline') {
+        pivotCard.innerHTML = `
+          <div class="text-xs font-bold text-[#f2e8cf]">Ready to Simulate Follow-Up</div>
+          <p class="text-xs text-[#c9deda] leading-relaxed">Select any Week 2–6 clinical outcome button above to visualize the simulated symptom trajectory and see the evidence-based clinical pivot for <strong class="text-white">${currentCase.name}</strong>.</p>
+        `;
+      } else {
+        const branch = RESPONSE_BRANCHES[state.sim.outcome];
+        pivotCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="${branch.icon}" class="w-4 h-4 text-[#f2e8cf]"></i>
+              Next-Step Pivot: ${branch.headline}
+            </div>
+          </div>
+          <ul class="text-xs text-[#c9deda] list-disc pl-4 space-y-1 leading-relaxed">
+            ${branch.steps.map(s => `<li>${s}</li>`).join('')}
+          </ul>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-[11px] font-semibold text-[#8db9b3]">Inspect Pivot Agents:</span>
+            ${branch.suggestedDrugs.map(id => renderDrugPill(id)).join('')}
+          </div>
+        `;
+      }
+
+      // Decision Log
+      const logList = document.getElementById('sim-log-list');
+      if (state.sim.log.length === 0) {
+        logList.innerHTML = `<div class="text-xs text-[#6fa09a] italic">No follow-up events simulated yet. Prescribe a regimen and trigger an outcome above.</div>`;
+      } else {
+        logList.innerHTML = state.sim.log.map(entry => `
+          <div class="text-xs p-2.5 rounded-lg bg-[#082d2b]/85 border border-[#22524e]/70 flex items-start justify-between gap-2">
+            <div>
+              <span class="font-bold text-[#f2e8cf]">${entry.week}:</span>
+              <span class="font-semibold text-white">${entry.action}</span>
+              <span class="text-[#8db9b3]"> — ${entry.detail}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateTrajectoryChart(currentCase, state.sim.outcome, activeOpt.type === 'pitfall');
+      lucide.createIcons();
+    }
+
+    function updateTrajectoryChart(currentCase, outcome, isPitfall) {
+      const ctx = document.getElementById('sim-trajectory-chart');
+      if (!ctx) return;
+
+      const m0 = currentCase.baselineMania;
+      const d0 = currentCase.baselineDep;
+
+      let maniaSeries = [m0, m0, m0, m0, m0, m0, m0];
+      let depSeries = [d0, d0, d0, d0, d0, d0, d0];
+
+      if (outcome === 'full') {
+        maniaSeries = [m0, Math.round(m0 * 0.65), Math.round(m0 * 0.35), Math.round(m0 * 0.2), 10, 8, 6];
+        depSeries = [d0, Math.round(d0 * 0.72), Math.round(d0 * 0.45), Math.round(d0 * 0.25), 14, 10, 8];
+      } else if (outcome === 'partial') {
+        maniaSeries = [m0, Math.round(m0 * 0.8), Math.round(m0 * 0.65), Math.round(m0 * 0.58), Math.round(m0 * 0.35), Math.round(m0 * 0.2), 12];
+        depSeries = [d0, Math.round(d0 * 0.85), Math.round(d0 * 0.68), Math.round(d0 * 0.62), Math.round(d0 * 0.38), Math.round(d0 * 0.22), 14];
+      } else if (outcome === 'nonresponse') {
+        maniaSeries = [m0, Math.round(m0 * 0.96), Math.round(m0 * 0.92), Math.round(m0 * 0.9), Math.round(m0 * 0.55), Math.round(m0 * 0.3), 16];
+        depSeries = [d0, Math.round(d0 * 0.98), Math.round(d0 * 0.95), Math.round(d0 * 0.92), Math.round(d0 * 0.6), Math.round(d0 * 0.35), 18];
+      } else if (outcome === 'sideeffects') {
+        maniaSeries = [m0, Math.round(m0 * 0.72), Math.round(m0 * 0.5), Math.round(m0 * 0.45), Math.round(m0 * 0.3), Math.round(m0 * 0.18), 10];
+        depSeries = [d0, Math.round(d0 * 0.75), Math.round(d0 * 0.55), Math.round(d0 * 0.5), Math.round(d0 * 0.32), Math.round(d0 * 0.2), 12];
+      } else if (outcome === 'switch' || isPitfall) {
+        maniaSeries = [m0, Math.min(95, m0 + 25), Math.min(96, m0 + 52), Math.min(92, m0 + 48), 55, 28, 14];
+        depSeries = [d0, Math.round(d0 * 0.7), Math.round(d0 * 0.4), Math.round(d0 * 0.35), 30, 22, 16];
+      }
+
+      const labels = ['Wk 0', 'Wk 2', 'Wk 4 (Eval)', 'Wk 6 (Pivot)', 'Wk 8', 'Wk 10', 'Wk 12'];
+
+      if (trajectoryChart) {
+        trajectoryChart.data.datasets[0].data = maniaSeries;
+        trajectoryChart.data.datasets[1].data = depSeries;
+        trajectoryChart.update();
+        return;
+      }
+
+      trajectoryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Mania / Elevation Severity (Simulated 0–100)',
+              data: maniaSeries,
+              borderColor: '#d9936a',
+              backgroundColor: 'rgba(217, 147, 106, 0.18)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 4,
+              pointBackgroundColor: '#d9936a',
+              pointBorderColor: '#062321',
+              pointBorderWidth: 1.5
+            },
+            {
+              label: 'Depression Severity (Simulated 0–100)',
+              data: depSeries,
+              borderColor: '#95cfc7',
+              backgroundColor: 'rgba(149, 207, 199, 0.16)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 4,
+              pointBackgroundColor: '#95cfc7',
+              pointBorderColor: '#062321',
+              pointBorderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#e5efec', boxWidth: 12, font: { size: 11, family: 'Inter, sans-serif' } }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              backgroundColor: 'rgba(6, 35, 33, 0.96)',
+              titleColor: '#f8fafc',
+              bodyColor: '#e5efec',
+              borderColor: 'rgba(133, 188, 181, 0.25)',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: 'rgba(133, 188, 181, 0.15)' },
+              ticks: { color: '#8db9b3', font: { size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#8db9b3', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER: DRUG FORMULARY VIEW
+    // =========================================================================
+    function matchesPhase(drug, phaseId) {
+      if (phaseId === 'all') return true;
+      const p = drug.phases[phaseId];
+      if (!p) return false;
+      const r = p.rank.toLowerCase();
+      return !(r.includes('not') || r.includes('avoid') || r.includes('off-label'));
+    }
+
+    function phaseScore(drug, phaseId) {
+      if (phaseId === 'all') return 0;
+      const p = drug.phases[phaseId];
+      if (!p) return 0;
+      let score = 0;
+      if (p.fda) score += 100;
+      if (p.rank.includes('1st')) score += 40;
+      else if (p.rank.includes('2nd')) score += 20;
+      else if (p.rank.includes('3rd') || p.rank.includes('Adjunctive') || p.rank.includes('Continuation') || p.rank.includes('Emerging')) score += 10;
+      return score;
+    }
+
+    function renderFormulary() {
+      const allDrugs = Object.values(DRUGS);
+      const phaseLabels = {
+        all: 'All Drugs',
+        mania: 'Acute Mania',
+        bp1_dep: 'Bipolar I Dep',
+        bp2_dep: 'Bipolar II Dep',
+        maintenance: 'Maintenance'
+      };
+      const filters = [
+        { id: 'all', label: 'All Drugs', count: allDrugs.length },
+        { id: 'mania', label: 'Acute Mania', count: allDrugs.filter(d => matchesPhase(d, 'mania')).length },
+        { id: 'bp1_dep', label: 'Bipolar I Dep', count: allDrugs.filter(d => matchesPhase(d, 'bp1_dep')).length },
+        { id: 'bp2_dep', label: 'Bipolar II Dep', count: allDrugs.filter(d => matchesPhase(d, 'bp2_dep')).length },
+        { id: 'maintenance', label: 'Maintenance', count: allDrugs.filter(d => matchesPhase(d, 'maintenance')).length }
+      ];
+
+      document.getElementById('formulary-filters').innerHTML = filters.map(f => {
+        const active = state.formulary.phaseFilter === f.id;
+        return `
+          <button type="button" data-phase-filter="${f.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 ${active ? 'bg-[#f2e8cf] text-[#062321] border-[#f2e8cf] shadow-md shadow-black/25' : 'bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:bg-[#103f3c] hover:text-white'}">
+            <span>${f.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${active ? 'bg-[#062321]/15 text-[#062321]' : 'bg-[#103f3c] text-[#8db9b3]'}">${f.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const q = state.formulary.search.trim().toLowerCase();
+      const activePhase = state.formulary.phaseFilter;
+      const filtered = allDrugs
+        .filter(d => {
+          if (!matchesPhase(d, activePhase)) return false;
+          if (!q) return true;
+          const blob = `${d.name} ${d.brand} ${d.drugClass} ${d.commonSE.join(' ')} ${d.seriousSE.join(' ')} ${d.pearls}`.toLowerCase();
+          return blob.includes(q);
+        })
+        .sort((a, b) => {
+          if (activePhase === 'all') return 0;
+          return phaseScore(b, activePhase) - phaseScore(a, activePhase);
+        });
+
+      const statusBar = document.getElementById('formulary-status-bar');
+      const hasFilter = activePhase !== 'all' || q.length > 0;
+      const sortNote = activePhase !== 'all' ? ' · sorted by FDA approval & CANMAT rank' : '';
+      statusBar.innerHTML = `
+        <div>
+          Showing <strong class="text-white">${filtered.length} of ${allDrugs.length}</strong> medications${activePhase !== 'all' ? ` for <strong class="text-[#e8b490]">${phaseLabels[activePhase]}</strong>` : ''}${q ? ` matching "<strong class="text-white">${q}</strong>"` : ''}<span class="text-[#6fa09a]">${sortNote}</span>
+        </div>
+        ${hasFilter ? `<button type="button" data-clear-formulary="1" class="font-semibold text-[#e8b490] hover:text-[#f2e8cf] underline underline-offset-2">Reset filters</button>` : ''}
+      `;
+
+      const grid = document.getElementById('formulary-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-[#8db9b3]">No medications match that filter. Try clearing the search or choosing "All Drugs".</div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const fdaCount = Object.values(d.phases).filter(p => p.fda).length;
+        const activeBadge = activePhase !== 'all' && d.phases[activePhase]
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d.phases[activePhase].fda ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-[#f2e8cf]/15 text-[#f2e8cf] border border-[#f2e8cf]/35'}">${d.phases[activePhase].fda ? 'FDA Approved ✓' : d.phases[activePhase].rank}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f2e8cf]/15 text-[#f2e8cf] border border-[#f2e8cf]/35 shrink-0">${fdaCount} FDA ${fdaCount === 1 ? 'Ind.' : 'Inds.'}</span>`;
+        return `
+          <button type="button" data-inspect-drug="${d.id}" class="node-card text-left glass-card rounded-2xl hover:border-[#f2e8cf]/65 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5 w-full">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white">${d.name}</h3>
+                  <div class="text-xs text-[#8db9b3]">${d.brand} · ${d.drugClass}</div>
+                </div>
+                ${activeBadge}
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                ${phaseMiniBadge('Mania', d.phases.mania, activePhase === 'mania')}
+                ${phaseMiniBadge('BD-I Dep', d.phases.bp1_dep, activePhase === 'bp1_dep')}
+                ${phaseMiniBadge('BD-II Dep', d.phases.bp2_dep, activePhase === 'bp2_dep')}
+                ${phaseMiniBadge('Maint.', d.phases.maintenance, activePhase === 'maintenance')}
+              </div>
+
+              <p class="text-xs text-[#8db9b3] line-clamp-2 pt-0.5 leading-relaxed">${d.pearls}</p>
+            </div>
+
+            <div class="w-full pt-2.5 border-t border-[#22524e]/70 flex items-center justify-between text-xs font-semibold text-[#e8b490]">
+              <span>View Dosing, Levels &amp; Side Effects</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function phaseMiniBadge(label, info, isHighlighted = false) {
+      const isGood = info.rank.includes('1st') || info.fda;
+      const isAvoid = info.rank.includes('Not') || info.rank.includes('Avoid');
+      const cls = isAvoid
+        ? 'bg-[#082927]/55 text-[#6fa09a] border-[#255753]/70'
+        : isGood
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : 'bg-[#d9936a]/15 text-[#e8b490] border-amber-500/30';
+      const ring = isHighlighted ? 'ring-2 ring-[#f2e8cf] ring-offset-1 ring-offset-[#092927]' : '';
+      return `
+        <div class="px-2 py-1 rounded-lg border text-[11px] flex items-center justify-between gap-1 ${cls} ${ring}">
+          <span class="font-semibold">${label}</span>
+          <span class="truncate">${info.fda ? 'FDA ✓' : info.rank.split(' ')[0]}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER: SLIDE-OVER DRUG INSPECTOR DRAWER
+    // =========================================================================
+    function openDrugInspector(drugId) {
+      const d = DRUGS[drugId];
+      if (!d) return;
+      state.inspectorDrugId = drugId;
+
+      document.getElementById('drug-drawer-header').innerHTML = `
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#f2e8cf]">${d.drugClass}</div>
+          <h2 class="text-xl font-bold text-white mt-0.5">${d.name}</h2>
+          <div class="text-xs text-[#8db9b3]">${d.brand}</div>
+        </div>
+        <button id="close-drawer-btn" type="button" aria-label="Close drug inspector" class="p-2 rounded-xl bg-[#0f3d3a]/80 hover:bg-[#16524e] text-[#c9deda] hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      `;
+
+      const bar = (val, label) => {
+        const labels = ['Minimal / Low', 'Low–Moderate', 'Moderate', 'High'];
+        const colors = ['bg-emerald-400', 'bg-[#f2e8cf]', 'bg-[#f2e8cf]', 'bg-rose-500'];
+        const widths = ['w-1/4', 'w-2/4', 'w-3/4', 'w-full'];
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[#c9deda]">${label}</span>
+              <span class="font-semibold text-white">${labels[val]}</span>
+            </div>
+            <div class="h-2 rounded-full bg-[#103f3c] overflow-hidden">
+              <div class="h-full rounded-full ${colors[val]} ${widths[val]}"></div>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('drug-drawer-body').innerHTML = `
+        <!-- Phase Approvals & CANMAT Line -->
+        <div class="space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Indications &amp; CANMAT/ISBD Placement</h3>
+          <div class="grid grid-cols-2 gap-2">
+            ${[
+              ['Acute Mania', d.phases.mania],
+              ['Bipolar I Depression', d.phases.bp1_dep],
+              ['Bipolar II Depression', d.phases.bp2_dep],
+              ['Maintenance', d.phases.maintenance]
+            ].map(([lbl, p]) => `
+              <div class="p-2.5 rounded-xl border ${p.fda ? 'border-emerald-500/35 bg-emerald-500/10' : 'border-[#22524e]/70 bg-[#082d2b]/75'}">
+                <div class="text-[11px] font-semibold text-[#8db9b3]">${lbl}</div>
+                <div class="text-xs font-bold text-white mt-0.5">${p.rank}</div>
+                <div class="text-[10px] font-semibold mt-0.5 ${p.fda ? 'text-emerald-300' : 'text-[#6fa09a]'}">${p.fda ? 'FDA-Approved' : 'Off-Label / Guideline'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Dosing & Serum Levels -->
+        <div class="space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Dosing, Titration &amp; Serum Targets</h3>
+          <div class="rounded-xl border border-[#7bb4ad]/30 bg-[#124542]/70 divide-y divide-[#7bb4ad]/20">
+            ${d.dosing.map(row => `
+              <div class="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                <span class="font-bold text-[#f2e8cf]">${row.label}</span>
+                <span class="text-[#f3f6f4] sm:text-right">${row.value}</span>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs text-[#f5e7dc] bg-[#d9936a]/15 border border-[#d9936a]/40 rounded-xl p-3">
+            <strong class="text-[#e8b490]">Dosing / Toxicity Note:</strong> ${d.toxicity}
+          </p>
+        </div>
+
+        <!-- Tolerability Profile Bars -->
+        <div class="space-y-2.5">
+          <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Relative Tolerability Profile</h3>
+          <div class="p-3.5 rounded-xl border border-[#22524e]/70 space-y-3 bg-[#082d2b]/75">
+            ${bar(d.profile.sedation, 'Sedation / Somnolence')}
+            ${bar(d.profile.metabolic, 'Weight / Metabolic Risk')}
+            ${bar(d.profile.akathisia, 'Akathisia / EPS Risk')}
+          </div>
+        </div>
+
+        <!-- Common & Serious Side Effects -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl border border-[#22524e]/70 bg-[#082d2b]/75 space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Common Side Effects</h3>
+            <ul class="text-xs text-[#c9deda] space-y-1.5 list-disc pl-4">
+              ${d.commonSE.map(se => `<li>${se}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-widest text-rose-300">Serious Warnings / Risks</h3>
+            <ul class="text-xs text-rose-100 space-y-1.5 list-disc pl-4">
+              ${d.seriousSE.map(se => `<li>${se}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Monitoring -->
+        <div class="space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">Required Clinical &amp; Lab Monitoring</h3>
+          <div class="flex flex-wrap gap-1.5">
+            ${d.monitoring.map(m => `<span class="px-2.5 py-1 rounded-lg bg-[#0f3d3a] border border-[#2b625d] text-[#e5efec] text-xs font-medium">${m}</span>`).join('')}
+          </div>
+        </div>
+
+        <!-- Clinical Pearls -->
+        <div class="p-4 rounded-xl bg-gradient-to-br from-[#0d3d3a] to-[#082826] border border-[#f2e8cf]/35 space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#e8b490] flex items-center gap-1.5">
+            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+            Clinical Pearl
+          </div>
+          <p class="text-xs text-[#e5efec] leading-relaxed">${d.pearls}</p>
+        </div>
+      `;
+
+      const overlay = document.getElementById('drug-drawer-overlay');
+      const backdrop = document.getElementById('drug-drawer-backdrop');
+      const panel = document.getElementById('drug-drawer-panel');
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('transtone-x-full');
+      });
+
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrugInspector);
+      lucide.createIcons();
+    }
+
+    function closeDrugInspector() {
+      const overlay = document.getElementById('drug-drawer-overlay');
+      const backdrop = document.getElementById('drug-drawer-backdrop');
+      const panel = document.getElementById('drug-drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('transtone-x-full');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        state.inspectorDrugId = null;
+      }, 260);
+    }
+
+    // =========================================================================
+    // 9. TAB SWITCHING & GLOBAL EVENT DELEGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['tree', 'simulator', 'formulary'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabId);
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === tabId) {
+          btn.className = 'tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-[#f2e8cf] text-[#062321] shadow-md shadow-black/25';
+        } else {
+          btn.className = 'tab-btn px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-[#8db9b3] hover:text-white';
+        }
+      });
+
+      if (tabId === 'tree') renderDecisionTree();
+      if (tabId === 'simulator') renderSimulator();
+      if (tabId === 'formulary') renderFormulary();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.addEventListener('click', (e) => {
+        const inspectBtn = e.target.closest('[data-inspect-drug]');
+        if (inspectBtn) {
+          openDrugInspector(inspectBtn.dataset.inspectDrug);
+          return;
+        }
+
+        const specBtn = e.target.closest('[data-specifier]');
+        if (specBtn) {
+          const key = specBtn.dataset.specifier;
+          state.tree.specifiers[key] = !state.tree.specifiers[key];
+          renderDecisionTree();
+          return;
+        }
+
+        const dxBtn = e.target.closest('[data-tree-dx]');
+        if (dxBtn) {
+          state.tree.diagnosis = dxBtn.dataset.treeDx;
+          state.tree.presentation = DIAGNOSIS_NODES[state.tree.diagnosis].defaultPresentation;
+          renderDecisionTree();
+          return;
+        }
+
+        const presBtn = e.target.closest('[data-tree-pres]');
+        if (presBtn) {
+          state.tree.presentation = presBtn.dataset.treePres;
+          renderDecisionTree();
+          return;
+        }
+
+        const respBtn = e.target.closest('[data-tree-resp]');
+        if (respBtn) {
+          state.tree.response = respBtn.dataset.treeResp;
+          renderDecisionTree();
+          return;
+        }
+
+        const caseBtn = e.target.closest('[data-sim-case]');
+        if (caseBtn) {
+          const cid = caseBtn.dataset.simCase;
+          state.sim.caseId = cid;
+          state.sim.symptoms = { ...SIM_CASES[cid].symptoms };
+          state.sim.selectedOptionIdx = 0;
+          state.sim.outcome = 'baseline';
+          state.sim.log = [{
+            week: 'Wk 0',
+            action: `Loaded ${SIM_CASES[cid].name}`,
+            detail: SIM_CASES[cid].shortTitle
+          }];
+          renderSimulator();
+          return;
+        }
+
+        const optBtn = e.target.closest('[data-sim-option]');
+        if (optBtn) {
+          const idx = Number(optBtn.dataset.simOption);
+          state.sim.selectedOptionIdx = idx;
+          const chosen = SIM_CASES[state.sim.caseId].recommendedOptions[idx];
+          state.sim.log.unshift({
+            week: 'Wk 0',
+            action: `Prescribed ${chosen.label}`,
+            detail: chosen.type === 'pitfall' ? 'Warning: Clinical pitfall selected' : 'Initiated therapy'
+          });
+          if (chosen.type === 'pitfall') {
+            state.sim.outcome = 'switch';
+          }
+          renderSimulator();
+          return;
+        }
+
+        const outBtn = e.target.closest('[data-sim-outcome]');
+        if (outBtn) {
+          const oid = outBtn.dataset.simOutcome;
+          state.sim.outcome = oid;
+          const label = oid === 'baseline' ? 'Reset to Baseline' : RESPONSE_BRANCHES[oid].label;
+          const detail = oid === 'baseline' ? 'Pre-treatment severity' : RESPONSE_BRANCHES[oid].headline;
+          state.sim.log.unshift({ week: 'Wk 4–6', action: label, detail });
+          renderSimulator();
+          return;
+        }
+
+        const filterBtn = e.target.closest('[data-phase-filter]');
+        if (filterBtn) {
+          state.formulary.phaseFilter = filterBtn.dataset.phaseFilter;
+          renderFormulary();
+          return;
+        }
+
+        const clearBtn = e.target.closest('[data-clear-formulary]');
+        if (clearBtn) {
+          state.formulary.phaseFilter = 'all';
+          state.formulary.search = '';
+          const searchInput = document.getElementById('formulary-search');
+          if (searchInput) searchInput.value = '';
+          renderFormulary();
+          return;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-sim-symptom]');
+        if (cb) {
+          state.sim.symptoms[cb.dataset.simSymptom] = cb.checked;
+          renderSimulator();
+        }
+      });
+
+      document.getElementById('formulary-search').addEventListener('input', (e) => {
+        state.formulary.search = e.target.value;
+        renderFormulary();
+      });
+
+      document.getElementById('sim-reset-btn').addEventListener('click', () => {
+        const cid = state.sim.caseId;
+        state.sim.symptoms = { ...SIM_CASES[cid].symptoms };
+        state.sim.selectedOptionIdx = 0;
+        state.sim.outcome = 'baseline';
+        state.sim.log = [];
+        renderSimulator();
+      });
+
+      document.getElementById('drug-drawer-backdrop').addEventListener('click', closeDrugInspector);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.inspectorDrugId) closeDrugInspector();
+      });
+
+      switchTab('tree');
+    });
+  </script>
+</body>
+</html>
