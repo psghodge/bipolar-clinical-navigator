@@ -340,7 +340,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-[#8db9b3] absolute left-3.5 top-1/2 -transtone-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-[#8db9b3] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="formulary-search" type="text" placeholder="Search drug name, brand, side effect, or class..." class="w-full pl-10 pr-3 py-2 text-sm rounded-xl bg-[#051d1b]/90 border border-[#2b625d]/80 text-white placeholder-[#7aa8a2] focus:outline-none focus:ring-2 focus:ring-[#f2e8cf] focus:border-[#f2e8cf]" />
           </div>
           <div id="formulary-filters" class="flex flex-wrap items-center gap-1.5"></div>
@@ -364,7 +364,7 @@
   <!-- ===================== SLIDE-OVER DRUG INSPECTOR DRAWER ===================== -->
   <div id="drug-drawer-overlay" class="fixed inset-0 z-50 hidden">
     <div id="drug-drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-[#051d1b]/80 backdrop-blur-sm opacity-0"></div>
-    <div id="drug-drawer-panel" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-lg shadow-2xl border-l border-[#22524e]/70 flex flex-col transtone-x-full">
+    <div id="drug-drawer-panel" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-lg shadow-2xl border-l border-[#22524e]/70 flex flex-col translate-x-full">
       <div id="drug-drawer-header" class="p-5 border-b border-[#22524e]/70 flex items-start justify-between gap-3 bg-[#082d2b]/85"></div>
       <div id="drug-drawer-body" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5"></div>
     </div>
@@ -1743,7 +1743,7 @@
       overlay.classList.remove('hidden');
       requestAnimationFrame(() => {
         backdrop.classList.remove('opacity-0');
-        panel.classList.remove('transtone-x-full');
+        panel.classList.remove('translate-x-full');
       });
 
       document.getElementById('close-drawer-btn').addEventListener('click', closeDrugInspector);
@@ -1755,7 +1755,7 @@
       const backdrop = document.getElementById('drug-drawer-backdrop');
       const panel = document.getElementById('drug-drawer-panel');
       backdrop.classList.add('opacity-0');
-      panel.classList.add('transtone-x-full');
+      panel.classList.add('translate-x-full');
       setTimeout(() => {
         overlay.classList.add('hidden');
         state.inspectorDrugId = null;
