@@ -349,6 +349,7 @@
       </div>
 
       <div id="formulary-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="formulary-avoid"></div>
     </section>
 
   </main>
@@ -356,7 +357,7 @@
   <!-- Subtle Clinical Disclaimer Footer -->
   <footer class="border-t border-[#255753]/70 bg-[#051b19]/85 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#8db9b3]">
-      <p><strong class="text-[#e5efec]">Educational Clinical Reference:</strong> Synthesized from CANMAT/ISBD Bipolar Guidelines &amp; FDA prescribing information. Always verify dosing, contraindications, and pregnancy/organ adjustments against current labeling.</p>
+      <p><strong class="text-[#e5efec]">Educational Clinical Reference:</strong> Rankings from CANMAT/ISBD 2018, the 2021 mixed-features update, and the 2023 evidence update; FDA status from US prescribing information (checked Dec 2026). Always verify dosing, contraindications, and pregnancy/organ adjustments against current labeling.</p>
       <span class="shrink-0 text-[#6fa09a]">Click any medication badge for full monograph</span>
     </div>
   </footer>
@@ -377,13 +378,14 @@
     const DRUGS = {
       lithium: {
         id: 'lithium',
+        shortBrand: 'Lithobid',
         name: 'Lithium',
         brand: 'Lithobid / Eskalith',
         drugClass: 'Mood Stabilizer (Gold Standard)',
         phases: {
           mania: { rank: '1st-Line', fda: true },
           bp1_dep: { rank: '1st-Line', fda: false },
-          bp2_dep: { rank: '1st/2nd-Line', fda: false },
+          bp2_dep: { rank: '2nd-Line', fda: false },
           maintenance: { rank: '1st-Line (Both Poles)', fda: true }
         },
         dosing: [
@@ -401,13 +403,14 @@
       },
       divalproex: {
         id: 'divalproex',
+        shortBrand: 'Depakote',
         name: 'Divalproex Sodium',
         brand: 'Depakote / Depakote ER',
         drugClass: 'Anticonvulsant Mood Stabilizer',
         phases: {
           mania: { rank: '1st-Line', fda: true },
           bp1_dep: { rank: '2nd-Line', fda: false },
-          bp2_dep: { rank: '2nd/3rd-Line', fda: false },
+          bp2_dep: { rank: '3rd-Line', fda: false },
           maintenance: { rank: '1st-Line', fda: false }
         },
         dosing: [
@@ -425,30 +428,33 @@
       },
       lamotrigine: {
         id: 'lamotrigine',
+        shortBrand: 'Lamictal',
         name: 'Lamotrigine',
         brand: 'Lamictal',
         drugClass: 'Anticonvulsant Mood Stabilizer',
         phases: {
           mania: { rank: 'Not Indicated', fda: false },
           bp1_dep: { rank: '1st-Line', fda: false },
-          bp2_dep: { rank: '1st-Line (CANMAT)', fda: false },
+          bp2_dep: { rank: '2nd-Line', fda: false },
           maintenance: { rank: '1st-Line (Depressive Pole)', fda: true }
         },
         dosing: [
-          { label: 'Weeks 1–2', value: '25 mg once daily' },
-          { label: 'Weeks 3–4', value: '50 mg once daily' },
-          { label: 'Week 5', value: '100 mg once daily' },
-          { label: 'Target / Max Maintenance', value: '200 mg/day (max 400 mg/day)' }
+          { label: 'Standard schedule (no valproate, no inducers)', value: 'Wk 1–2: 25 mg daily → Wk 3–4: 50 mg daily → Wk 5: 100 mg daily → Wk 6+: 200 mg daily (target)' },
+          { label: 'WITH valproate / divalproex', value: 'Wk 1–2: 25 mg EVERY OTHER DAY → Wk 3–4: 25 mg daily → Wk 5: 50 mg daily → Wk 6+: 100 mg daily (target)' },
+          { label: 'With carbamazepine or similar inducer (no valproate)', value: 'Wk 1–2: 50 mg daily → Wk 3–4: 100 mg/day divided → Wk 5: 200 mg/day divided → Wk 6: 300 mg/day divided → Wk 7+: up to 400 mg/day divided' },
+          { label: 'Ceiling', value: 'Doses above 200 mg/day are not recommended unless taking an inducer (no added benefit at 400 mg/day)' },
+          { label: 'Estrogen-containing contraceptives', value: 'Lower lamotrigine levels; maintenance dose often needs adjusting when started or stopped' }
         ],
         toxicity: 'Overdose can cause ataxia, nystagmus, seizures, coma, and intraventricular conduction delay.',
         commonSE: ['Non-serious rash', 'Headache', 'Dizziness'],
         seriousSE: ['Stevens-Johnson Syndrome (SJS) / life-threatening rash', 'Hypersensitivity reactions', 'Rare aseptic meningitis'],
         monitoring: ['Close clinical inspection for ANY rash during titration', 'Suicidal ideation & mood monitoring', 'Routine serum drug levels not standard'],
-        pearls: 'NOT effective for acute mania. Slow titration is mandatory to minimize SJS risk. Reduce doses by 50% if co-prescribed with valproate/divalproex.',
+        pearls: 'NOT effective for acute mania. Slow titration is mandatory to minimize SJS risk. With valproate/divalproex, use the separate slower schedule above (start 25 mg every other day; target 100 mg/day).',
         profile: { sedation: 0, metabolic: 0, akathisia: 0 }
       },
       quetiapine: {
         id: 'quetiapine',
+        shortBrand: 'Seroquel',
         name: 'Quetiapine',
         brand: 'Seroquel / Seroquel XR',
         drugClass: 'Second-Generation Antipsychotic',
@@ -472,6 +478,7 @@
       },
       lurasidone: {
         id: 'lurasidone',
+        shortBrand: 'Latuda',
         name: 'Lurasidone',
         brand: 'Latuda',
         drugClass: 'Second-Generation Antipsychotic',
@@ -479,10 +486,12 @@
           mania: { rank: 'Not 1st-Line', fda: false },
           bp1_dep: { rank: '1st-Line (Mono / +Li or DVP)', fda: true },
           bp2_dep: { rank: 'Off-label', fda: false },
-          maintenance: { rank: 'Adjunctive Option', fda: false }
+          maintenance: { rank: '2nd-Line (+Li or DVP)', fda: false }
         },
         dosing: [
           { label: 'Initial Dose', value: '20 mg once daily (no initial titration required)' },
+          { label: 'Take With Food', value: 'At least 350 calories with every dose; absorption drops substantially without it' },
+          { label: 'Do Not Combine', value: 'Contraindicated with strong CYP3A4 inhibitors (e.g., ketoconazole) or inducers (e.g., rifampin)' },
           { label: 'Target / Effective Range', value: '20–120 mg once daily' },
           { label: 'Pediatric BD-I Dep (10–17y)', value: 'FDA-approved as monotherapy' }
         ],
@@ -495,11 +504,12 @@
       },
       cariprazine: {
         id: 'cariprazine',
+        shortBrand: 'Vraylar',
         name: 'Cariprazine',
         brand: 'Vraylar',
         drugClass: 'SGA (D2/D3 & 5-HT1A Partial Agonist)',
         phases: {
-          mania: { rank: '1st-Line (Manic / Mixed)', fda: true },
+          mania: { rank: '1st-Line (2nd if Mixed Features)', fda: true },
           bp1_dep: { rank: '1st-Line (Updated CANMAT)', fda: true },
           bp2_dep: { rank: 'Off-label', fda: false },
           maintenance: { rank: 'Emerging / Continuation', fda: false }
@@ -517,13 +527,14 @@
       },
       lumateperone: {
         id: 'lumateperone',
+        shortBrand: 'Caplyta',
         name: 'Lumateperone',
         brand: 'Caplyta',
         drugClass: 'Second-Generation Antipsychotic',
         phases: {
           mania: { rank: 'Not Indicated', fda: false },
           bp1_dep: { rank: '2nd-Line (Updated CANMAT)', fda: true },
-          bp2_dep: { rank: 'FDA-Approved (Mono / +Li or DVP)', fda: true },
+          bp2_dep: { rank: '2nd-Line (Mono / +Li or DVP)', fda: true },
           maintenance: { rank: 'Continuation', fda: false }
         },
         dosing: [
@@ -539,6 +550,7 @@
       },
       ofc: {
         id: 'ofc',
+        shortBrand: 'Symbyax',
         name: 'Olanzapine-Fluoxetine',
         brand: 'Symbyax',
         drugClass: 'SGA + SSRI Combination',
@@ -561,6 +573,7 @@
       },
       aripiprazole: {
         id: 'aripiprazole',
+        shortBrand: 'Abilify',
         name: 'Aripiprazole',
         brand: 'Abilify / Maintena / Asimtufii',
         drugClass: 'SGA (D2/D3 Partial Agonist)',
@@ -584,6 +597,7 @@
       },
       risperidone: {
         id: 'risperidone',
+        shortBrand: 'Risperdal',
         name: 'Risperidone',
         brand: 'Risperdal',
         drugClass: 'Second-Generation Antipsychotic',
@@ -607,6 +621,7 @@
       },
       asenapine: {
         id: 'asenapine',
+        shortBrand: 'Saphris',
         name: 'Asenapine',
         brand: 'Saphris',
         drugClass: 'Second-Generation Antipsychotic (Sublingual)',
@@ -624,11 +639,12 @@
         commonSE: ['Somnolence / sedation', 'Dizziness', 'Oral hypoesthesia (sublingual numbness)', 'Akathisia', 'Weight gain'],
         seriousSE: ['Hypersensitivity reactions', 'Class metabolic & tardive dyskinesia warnings'],
         monitoring: ['Metabolic labs & weight', 'EPS/akathisia', 'Sublingual administration adherence'],
-        pearls: '1st-line CANMAT option for acute mania/mixed episodes (monotherapy or adjunct to Li/DVP) with maintenance support.',
+        pearls: '1st-line CANMAT option for acute mania (monotherapy or adjunct to Li/DVP) with maintenance support; 2nd-line for mania with DSM-5 mixed features.',
         profile: { sedation: 2, metabolic: 2, akathisia: 2 }
       },
       olanzapine: {
         id: 'olanzapine',
+        shortBrand: 'Zyprexa',
         name: 'Olanzapine',
         brand: 'Zyprexa',
         drugClass: 'Second-Generation Antipsychotic',
@@ -648,8 +664,210 @@
         monitoring: ['Rigorous weight/BMI tracking', 'Fasting glucose / HbA1c', 'Fasting lipid panel'],
         pearls: 'Highly effective for acute severe mania and psychosis, but ranked 2nd-line by CANMAT/ISBD because of substantial weight gain and metabolic burden.',
         profile: { sedation: 3, metabolic: 3, akathisia: 1 }
+      },
+      paliperidone: {
+        id: 'paliperidone',
+        shortBrand: 'Invega',
+        name: 'Paliperidone ER',
+        brand: 'Invega',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '1st-Line (Mono, >6 mg)', fda: false },
+          bp1_dep: { rank: 'Not Indicated', fda: false },
+          bp2_dep: { rank: 'Not Indicated', fda: false },
+          maintenance: { rank: '2nd-Line (>6 mg)', fda: false }
+        },
+        dosing: [
+          { label: 'Acute Mania (Off-Label)', value: 'CANMAT evidence applies to doses above 6 mg/day' },
+          { label: 'Labeled Range (Schizophrenia / Schizoaffective)', value: 'Start 6 mg once daily; range 3–12 mg/day (max 12 mg)' },
+          { label: 'Renal Impairment', value: 'Dose must be individualized to renal function' }
+        ],
+        toxicity: 'Prolongs QT; avoid with other QT-prolonging drugs. Divalproex raises paliperidone levels by about 50%.',
+        commonSE: ['EPS / akathisia', 'Somnolence', 'Tachycardia', 'Hyperprolactinemia', 'Weight gain'],
+        seriousSE: ['QT prolongation', 'Tardive dyskinesia', 'Metabolic changes', 'Increased mortality in elderly dementia-related psychosis'],
+        monitoring: ['Renal function', 'EPS / akathisia', 'Prolactin-related symptoms', 'Weight, fasting glucose & lipids'],
+        pearls: 'Use ALONE for mania: CANMAT recommends against adding it to lithium or divalproex (negative trial). Not FDA-approved for bipolar disorder.',
+        profile: { sedation: 1, metabolic: 2, akathisia: 2 }
+      },
+      carbamazepine: {
+        id: 'carbamazepine',
+        shortBrand: 'Equetro / Tegretol',
+        name: 'Carbamazepine ER',
+        brand: 'Equetro (bipolar label) / Tegretol',
+        drugClass: 'Anticonvulsant Mood Stabilizer',
+        phases: {
+          mania: { rank: '2nd-Line', fda: true },
+          bp1_dep: { rank: '3rd-Line', fda: false },
+          bp2_dep: { rank: 'Not Ranked', fda: false },
+          maintenance: { rank: '2nd-Line', fda: false }
+        },
+        dosing: [
+          { label: 'Initial (Equetro)', value: '200 mg twice daily (400 mg/day)' },
+          { label: 'Titration', value: 'Increase by 200 mg/day to optimal response' },
+          { label: 'Upper Limit', value: 'Doses above 1,600 mg/day not studied in bipolar mania' }
+        ],
+        toxicity: 'BOXED WARNING: fatal SJS/TEN (test HLA-B*1502 before starting in at-risk patients, especially of Asian ancestry) and aplastic anemia / agranulocytosis.',
+        commonSE: ['Dizziness (44% vs 12% placebo)', 'Somnolence (32%)', 'Nausea / vomiting', 'Ataxia (15%)', 'Rash (7%)'],
+        seriousSE: ['SJS / TEN', 'Aplastic anemia / agranulocytosis', 'Hyponatremia (SIADH)', 'Fetal harm including neural tube defects', 'Contraindicated with MAOIs, nefazodone, or bone marrow depression'],
+        monitoring: ['HLA-B*1502 (at-risk ancestry) before starting', 'CBC with platelets', 'Liver function tests', 'Serum sodium', 'Pregnancy status'],
+        pearls: 'Strong enzyme inducer: can make hormonal contraception fail and lowers lamotrigine and many antipsychotic levels. Review every co-medication.',
+        profile: { sedation: 2, metabolic: 1, akathisia: 0 }
+      },
+      ziprasidone: {
+        id: 'ziprasidone',
+        shortBrand: 'Geodon',
+        name: 'Ziprasidone',
+        brand: 'Geodon',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '2nd-Line', fda: true },
+          bp1_dep: { rank: 'Not Recommended', fda: false },
+          bp2_dep: { rank: '3rd-Line (Mixed Hypomania Only)', fda: false },
+          maintenance: { rank: '2nd-Line (+Li or DVP)', fda: true }
+        },
+        dosing: [
+          { label: 'Acute Mania / Mixed', value: 'Day 1: 40 mg twice daily WITH FOOD → Day 2: 60 or 80 mg twice daily' },
+          { label: 'Range', value: '40–80 mg twice daily' },
+          { label: 'Maintenance (+Li or DVP)', value: 'Continue the stabilizing dose, 40–80 mg twice daily' }
+        ],
+        toxicity: 'Prolongs QT. Contraindicated with known QT prolongation, recent MI, uncompensated heart failure, or other QT-prolonging drugs.',
+        commonSE: ['Somnolence', 'EPS', 'Dizziness', 'Akathisia'],
+        seriousSE: ['QT prolongation / sudden death', 'DRESS and other severe skin reactions', 'Tardive dyskinesia'],
+        monitoring: ['ECG if cardiac risk', 'Potassium & magnesium', 'EPS / akathisia', 'Metabolic panel & weight'],
+        pearls: 'Weight-sparing option for mania, but must be taken with food and needs a cardiac history first. CANMAT recommends against it for bipolar I depression (negative trials).',
+        profile: { sedation: 2, metabolic: 0, akathisia: 2 }
+      },
+      haloperidol: {
+        id: 'haloperidol',
+        shortBrand: 'Haldol',
+        name: 'Haloperidol',
+        brand: 'Haldol',
+        drugClass: 'First-Generation Antipsychotic',
+        phases: {
+          mania: { rank: '2nd-Line (3rd +Li or DVP)', fda: false },
+          bp1_dep: { rank: 'Not Indicated', fda: false },
+          bp2_dep: { rank: 'Not Indicated', fda: false },
+          maintenance: { rank: 'Not Indicated', fda: false }
+        },
+        dosing: [
+          { label: 'Bipolar Mania', value: 'Off-label; no FDA bipolar dose. Individualize and use the lowest effective dose' },
+          { label: 'Labeled Oral Start (Psychosis)', value: 'Moderate: 0.5–2 mg two to three times daily. Severe: 3–5 mg two to three times daily' }
+        ],
+        toxicity: 'QT prolongation and torsades reported, with higher risk above recommended doses or with low potassium / magnesium.',
+        commonSE: ['EPS / dystonia', 'Akathisia', 'Sedation', 'Hyperprolactinemia'],
+        seriousSE: ['Tardive dyskinesia', 'QT prolongation / torsades', 'Neuroleptic malignant syndrome', 'Contraindicated in Parkinson disease'],
+        monitoring: ['EPS / dystonia', 'ECG if cardiac risk', 'Potassium & magnesium'],
+        pearls: 'Strong antimanic evidence, but CANMAT places it 2nd-line because of safety and tolerability. Best kept short-term for severe agitation or psychosis.',
+        profile: { sedation: 1, metabolic: 1, akathisia: 3 }
+      },
+      lybalvi: {
+        id: 'lybalvi',
+        shortBrand: 'Lybalvi',
+        name: 'Olanzapine-Samidorphan',
+        brand: 'Lybalvi',
+        drugClass: 'SGA + Opioid Antagonist',
+        phases: {
+          mania: { rank: 'No CANMAT rank yet', fda: true },
+          bp1_dep: { rank: 'Not Indicated', fda: false },
+          bp2_dep: { rank: 'Not Indicated', fda: false },
+          maintenance: { rank: 'No CANMAT rank yet', fda: true }
+        },
+        dosing: [
+          { label: 'Monotherapy (Manic / Mixed)', value: 'Start 10/10 or 15/10 mg once daily; range 10/10–20/10 mg' },
+          { label: 'Adjunct to Li / Valproate', value: 'Start 10/10 mg once daily; range 10/10–20/10 mg' },
+          { label: 'Maintenance Monotherapy', value: '5/10 to 20/10 mg once daily' }
+        ],
+        toxicity: 'CONTRAINDICATED with opioid use or acute opioid withdrawal. Wait at least 7 days after short-acting and 14 days after long-acting opioids.',
+        commonSE: ['Somnolence', 'Dry mouth', 'Dizziness', 'Increased appetite / weight gain', 'Constipation'],
+        seriousSE: ['Precipitated opioid withdrawal', 'Hyperglycemia, dyslipidemia, weight gain', 'DRESS', 'Tardive dyskinesia'],
+        monitoring: ['Opioid use history (including planned surgery)', 'Weight / BMI', 'Fasting glucose & lipids'],
+        pearls: 'Olanzapine efficacy with less weight gain: 4.2% vs 6.6% mean increase over 24 weeks (schizophrenia trial). Weight gain is reduced, not removed.',
+        profile: { sedation: 3, metabolic: 2, akathisia: 1 }
+      },
+      iloperidone: {
+        id: 'iloperidone',
+        shortBrand: 'Fanapt / Bysanti',
+        name: 'Iloperidone / Milsaperidone',
+        brand: 'Fanapt (iloperidone) / Bysanti (milsaperidone)',
+        drugClass: 'Second-Generation Antipsychotic',
+        phases: {
+          mania: { rank: 'No CANMAT rank yet', fda: true },
+          bp1_dep: { rank: 'Not Indicated', fda: false },
+          bp2_dep: { rank: 'Not Indicated', fda: false },
+          maintenance: { rank: 'Not Established', fda: false }
+        },
+        dosing: [
+          { label: 'Mania / Mixed Titration (Both Drugs)', value: 'Twice daily: Day 1: 1 mg → Day 2: 3 mg → Day 3: 6 mg → Day 4: 9 mg → Day 5+: 12 mg' },
+          { label: 'Target', value: '12 mg twice daily' },
+          { label: 'CYP2D6 Poor Metabolizers', value: 'Reduced dose required (Fanapt: 6 mg twice daily). Also reduce with strong CYP2D6 inhibitors (fluoxetine, paroxetine); see each label' },
+          { label: 'Missed More Than 3 Days', value: 'Restart the titration (Fanapt label)' }
+        ],
+        toxicity: 'Prolongs QT; avoid with other QT-prolonging drugs. Titrate to avoid orthostatic hypotension and fainting.',
+        commonSE: ['Tachycardia (23% vs 5% placebo)', 'Dizziness', 'Dry mouth', 'Nasal congestion', 'Weight gain', 'Somnolence'],
+        seriousSE: ['QT prolongation', 'Orthostatic hypotension / syncope', 'Raised liver enzymes', 'Tardive dyskinesia'],
+        monitoring: ['Orthostatic blood pressure & heart rate', 'ECG if cardiac risk', 'Potassium & magnesium', 'Metabolic panel & weight'],
+        pearls: 'Milsaperidone (approved Feb 2026) interconverts with iloperidone and was approved on its trial data, so treat the two as one option. Mania approval rests mainly on one phase 3 trial.',
+        profile: { sedation: 1, metabolic: 2, akathisia: 0 }
+      },
+      oxcarbazepine: {
+        id: 'oxcarbazepine',
+        shortBrand: 'Trileptal',
+        name: 'Oxcarbazepine',
+        brand: 'Trileptal',
+        drugClass: 'Anticonvulsant (Off-Label)',
+        phases: {
+          mania: { rank: '3rd-Line (Add-On to Li / DVP Only)', fda: false },
+          bp1_dep: { rank: 'Not Ranked', fda: false },
+          bp2_dep: { rank: 'Not Ranked', fda: false },
+          maintenance: { rank: 'Not Ranked', fda: false }
+        },
+        dosing: [
+          { label: 'Bipolar Disorder', value: 'Off-label; no FDA bipolar dose' },
+          { label: 'Labeled Epilepsy Dosing (Adults)', value: 'Start 600 mg/day in two divided doses; usual 1,200 mg/day' },
+          { label: 'CrCl Below 30 mL/min', value: 'Start at half the usual dose' }
+        ],
+        toxicity: 'Sodium fell below 125 mmol/L in 2.5% of trial patients, usually within the first 3 months.',
+        commonSE: ['Dizziness', 'Somnolence', 'Double vision', 'Fatigue', 'Nausea', 'Ataxia'],
+        seriousSE: ['Hyponatremia', 'SJS / TEN (higher risk with HLA-B*1502)', '25–30% cross-reaction if hypersensitive to carbamazepine', 'Reduced hormonal contraceptive effectiveness'],
+        monitoring: ['Serum sodium, especially the first 3 months', 'HLA-B*1502 (at-risk ancestry)', 'Contraception review'],
+        pearls: 'Often used off-label as a gentler carbamazepine, but bipolar evidence is weak. CANMAT supports it only as a 3rd-line add-on to lithium or divalproex in mania.',
+        profile: { sedation: 2, metabolic: 0, akathisia: 0 }
+      },
+      clozapine: {
+        id: 'clozapine',
+        shortBrand: 'Clozaril',
+        name: 'Clozapine',
+        brand: 'Clozaril',
+        drugClass: 'Second-Generation Antipsychotic (Treatment-Resistant)',
+        phases: {
+          mania: { rank: '3rd-Line (Refractory)', fda: false },
+          bp1_dep: { rank: 'Not Ranked', fda: false },
+          bp2_dep: { rank: 'Not Ranked', fda: false },
+          maintenance: { rank: '3rd-Line (Adjunct)', fda: false }
+        },
+        dosing: [
+          { label: 'Bipolar Disorder', value: 'Off-label; specialist use after standard treatments fail' },
+          { label: 'Labeled Start (Schizophrenia)', value: '12.5 mg once or twice daily, increasing by 25–50 mg/day as tolerated' },
+          { label: 'Labeled Target / Max', value: '300–450 mg/day in divided doses by end of week 2; max 900 mg/day' }
+        ],
+        toxicity: 'BOXED WARNINGS: severe neutropenia, orthostatic hypotension / syncope, seizures, and myocarditis / cardiomyopathy.',
+        commonSE: ['Sedation', 'Drooling', 'Constipation', 'Weight gain', 'Tachycardia', 'Dizziness'],
+        seriousSE: ['Severe neutropenia', 'Myocarditis / cardiomyopathy', 'Seizures (dose-related)', 'Severe GI hypomotility', 'Metabolic syndrome'],
+        monitoring: ['ANC at baseline and on the labeled schedule', 'Orthostatic blood pressure', 'Constipation', 'Weight, glucose & lipids'],
+        pearls: 'Reserved for refractory illness. The evidence for mania is low-level (CANMAT level 4), so weigh it against ECT, which ranks higher (2nd-line).',
+        profile: { sedation: 3, metabolic: 3, akathisia: 0 }
       }
     };
+
+    // Drugs people ask about that failed in trials or are recommended against
+    const NOT_RECOMMENDED = [
+      { name: 'Topiramate (Topamax)', phase: 'mania', why: 'CANMAT: not recommended for mania (level 1 negative evidence).' },
+      { name: 'Gabapentin (Neurontin)', phase: 'mania', why: 'CANMAT: not recommended for mania (level 2 negative evidence).' },
+      { name: 'Lamotrigine (Lamictal)', phase: 'mania', why: 'CANMAT: not recommended for mania (level 1 negative evidence). Useful for depression prevention instead.' },
+      { name: 'Brexpiprazole (Rexulti)', phase: 'mania', why: 'Two phase 3 mania trials did not beat placebo. Not FDA-approved for bipolar disorder.' },
+      { name: 'Ziprasidone (Geodon)', phase: 'bp1_dep', why: 'CANMAT: not recommended for bipolar I depression (level 1 negative evidence).' },
+      { name: 'Aripiprazole (Abilify) alone', phase: 'bp1_dep', why: 'CANMAT: not recommended as monotherapy for bipolar I depression (level 1 negative evidence).' }
+    ];
 
     const DIAGNOSIS_NODES = {
       bipolar1: {
@@ -720,9 +938,12 @@
         title: 'Acute Mania (BD-I)',
         badge: 'Elevated Pole',
         summary: 'Rapid mood stabilization, sleep restoration, and safety. Discontinue any active antidepressants or stimulants immediately.',
-        monotherapy: ['lithium', 'quetiapine', 'divalproex', 'asenapine', 'aripiprazole', 'risperidone', 'cariprazine'],
-        comboNote: 'Combination therapy (Quetiapine, Aripiprazole, Risperidone, or Asenapine + Lithium or Divalproex) yields ~20% higher response rates in severe or urgent mania.',
-        secondLine: ['olanzapine'],
+        monotherapy: ['lithium', 'quetiapine', 'divalproex', 'asenapine', 'aripiprazole', 'paliperidone', 'risperidone', 'cariprazine'],
+        comboNote: 'Combination therapy (Quetiapine, Aripiprazole, Risperidone, or Asenapine + Lithium or Divalproex) yields ~20% higher response rates in severe or urgent mania. Do not add paliperidone to lithium or divalproex.',
+        secondLine: ['olanzapine', 'carbamazepine', 'ziprasidone', 'haloperidol'],
+        newer: ['lybalvi', 'iloperidone'],
+        thirdLine: ['oxcarbazepine', 'clozapine'],
+        otherNote: '<strong>ECT</strong> is 2nd-line for mania and ranks above clozapine for resistant cases. Oxcarbazepine is an add-on to lithium or divalproex only.',
         avoid: 'STOP antidepressants immediately. Lamotrigine is NOT effective for acute mania.',
         responseKeys: ['mania_full', 'mania_partial', 'mania_nonresponse', 'mania_se']
       },
@@ -734,6 +955,8 @@
         monotherapy: ['quetiapine', 'lithium', 'lamotrigine', 'cariprazine', 'lurasidone'],
         comboNote: 'Lurasidone + Lithium/Divalproex is a top CANMAT 1st-line option. Lumateperone and Olanzapine-Fluoxetine (OFC) are FDA-approved (CANMAT 2nd-line).',
         secondLine: ['lumateperone', 'ofc', 'divalproex'],
+        thirdLine: ['carbamazepine', 'olanzapine'],
+        otherNote: '<strong>ECT</strong> is 2nd-line; consider it early for severe, psychotic, or suicidal depression.',
         avoid: 'AVOID antidepressant monotherapy in Bipolar I due to high risk of manic switch and rapid cycling.',
         responseKeys: ['dep_full', 'dep_partial', 'dep_nonresponse', 'dep_se', 'dep_switch']
       },
@@ -744,7 +967,10 @@
         summary: 'Continue the acute-phase regimen that achieved remission, matched to predominant manic vs. depressive polarity.',
         monotherapy: ['lithium', 'quetiapine', 'lamotrigine', 'divalproex', 'aripiprazole', 'asenapine'],
         comboNote: 'Polarity matching: Lithium & Quetiapine protect both poles; Lamotrigine excels at depressive relapse prevention; Aripiprazole (incl. LAI) prevents manic relapse only.',
-        secondLine: ['olanzapine', 'risperidone'],
+        secondLine: ['olanzapine', 'risperidone', 'carbamazepine', 'paliperidone', 'lurasidone', 'ziprasidone'],
+        newer: ['lybalvi'],
+        thirdLine: ['clozapine'],
+        otherNote: 'Risperidone here means the long-acting injection. Lurasidone and ziprasidone are 2nd-line only when added to lithium or divalproex. Clozapine is an adjunct.',
         avoid: 'Avoid abrupt discontinuation of lithium or mood stabilizers (high rebound relapse risk).',
         responseKeys: ['maint_stable', 'maint_breakthrough_mania', 'maint_breakthrough_dep', 'maint_se']
       },
@@ -755,8 +981,10 @@
         title: 'Acute Hypomania (BD-II)',
         badge: 'Sub-Manic Elevation',
         summary: '≥4 days of observable mood/energy elevation without psychosis or hospitalization. Stop activating agents and stabilize sleep.',
-        monotherapy: ['quetiapine', 'lithium', 'divalproex', 'risperidone', 'aripiprazole'],
-        comboNote: 'Focus on tolerability and long-term Bipolar II maintenance compatibility; review sleep, caffeine/stimulants, and any active antidepressants.',
+        firstLabel: 'Options Used in Practice (No Formal Hypomania Trials)',
+        monotherapy: ['lithium', 'divalproex', 'quetiapine', 'risperidone', 'aripiprazole'],
+        comboNote: 'No standard antimanic drug has been formally studied in hypomania, so these are choices from clinical experience, not ranked 1st-line treatments. Focus on tolerability and long-term Bipolar II maintenance compatibility; review sleep, caffeine/stimulants, and any active antidepressants.',
+        secondLabel: 'Other Atypical Antipsychotics (Same Caveat)',
         secondLine: ['asenapine', 'cariprazine'],
         avoid: 'Taper/stop activating antidepressants or stimulants; monitor closely for progression to full mania (which reclassifies to BD-I).',
         responseKeys: ['mania_full', 'mania_partial', 'mania_se']
@@ -765,10 +993,12 @@
         id: 'bp2_dep',
         title: 'Acute Bipolar II Depression',
         badge: 'Primary BD-II Burden',
-        summary: 'Only Quetiapine and Lumateperone carry explicit FDA approval for Bipolar II depression; CANMAT also supports Lithium and Lamotrigine.',
-        monotherapy: ['quetiapine', 'lumateperone', 'lamotrigine', 'lithium'],
-        comboNote: 'Balance rapid relief (Quetiapine, Lumateperone) against long-term tolerability (Lamotrigine, Lithium). Adjunctive SSRIs/bupropion only with mood-stabilizing coverage.',
-        secondLine: ['divalproex'],
+        summary: 'Only Quetiapine and Lumateperone carry explicit FDA approval for Bipolar II depression; CANMAT ranks Quetiapine alone as 1st-line, with Lumateperone, Lamotrigine, and Lithium 2nd-line.',
+        monotherapy: ['quetiapine'],
+        comboNote: 'Balance rapid relief (Quetiapine, Lumateperone) against long-term tolerability (Lamotrigine, Lithium). Lumateperone is FDA-approved here but 2nd-line because its bipolar II trial sample was small.',
+        secondLine: ['lumateperone', 'lamotrigine', 'lithium'],
+        thirdLine: ['divalproex', 'ziprasidone'],
+        otherNote: 'Also 2nd-line: <strong>ECT</strong>, adjunctive bupropion, and sertraline or venlafaxine for pure (non-mixed) depression only. Ziprasidone applies only to depression with mixed hypomania.',
         avoid: 'Screen carefully for subsyndromal hypomania or mixed features before considering any adjunctive antidepressant.',
         responseKeys: ['dep_full', 'dep_partial', 'dep_nonresponse', 'dep_se', 'dep_switch']
       },
@@ -779,7 +1009,11 @@
         summary: 'Bipolar II patients spend most symptomatic time depressed; prioritize depressive relapse prevention and tolerability.',
         monotherapy: ['quetiapine', 'lithium', 'lamotrigine'],
         comboNote: 'CANMAT/ISBD lists Quetiapine, Lithium, and Lamotrigine monotherapies as 1st-line maintenance options for Bipolar II.',
-        secondLine: ['lumateperone', 'divalproex'],
+        secondLine: [],
+        newer: ['lumateperone'],
+        newerLabel: 'FDA-Approved for Acute BD-II Depression (No CANMAT Maintenance Rank)',
+        thirdLine: ['divalproex', 'carbamazepine', 'risperidone'],
+        otherNote: '<strong>Venlafaxine</strong> is the 2nd-line option. Risperidone is mainly for preventing hypomania.',
         avoid: 'Avoid agents that only prevent mania (e.g., Aripiprazole monotherapy) when depressive episodes dominate the course.',
         responseKeys: ['maint_stable', 'maint_breakthrough_dep', 'maint_breakthrough_mania', 'maint_se']
       },
@@ -790,8 +1024,10 @@
         title: 'Subthreshold Mood Cycling',
         badge: 'Fluctuating Course',
         summary: 'Persistent alternating subthreshold hypomanic and depressive periods for ≥2 years without meeting full episode criteria.',
+        firstLabel: 'Options Used in Practice (Limited Evidence)',
         monotherapy: ['lamotrigine', 'lithium', 'quetiapine'],
         comboNote: 'Start with structured psychoeducation, sleep/circadian rhythm therapy, and mood charting; add low-burden mood stabilization when functioning is impaired.',
+        secondLabel: 'Other Options (Limited Evidence)',
         secondLine: ['divalproex'],
         avoid: 'Avoid unopposed antidepressants, which can destabilize cycling or precipitate threshold hypomania/mania.',
         responseKeys: ['cyclo_stable', 'cyclo_convert', 'dep_se']
@@ -801,8 +1037,10 @@
         title: 'Conversion & Comorbidity Watch',
         badge: 'Longitudinal Tracking',
         summary: 'Prospective daily mood/sleep tracking to detect conversion to Bipolar I or II and address comorbid anxiety or substance use.',
+        firstLabel: 'Options Used in Practice (Limited Evidence)',
         monotherapy: ['lamotrigine', 'lithium'],
         comboNote: 'Re-evaluate diagnosis immediately if a full ≥4-day hypomanic, ≥7-day manic, or ≥2-week major depressive episode emerges.',
+        secondLabel: 'Other Options (Limited Evidence)',
         secondLine: ['quetiapine'],
         avoid: 'Do not dismiss chronic instability as benign temperament if distress or functional strain is mounting.',
         responseKeys: ['cyclo_stable', 'cyclo_convert']
@@ -814,8 +1052,10 @@
         title: 'Substance / Med-Induced',
         badge: 'Exogenous Trigger',
         summary: 'Evaluate stimulants, corticosteroids, L-dopa, antidepressants, cannabis, or illicit stimulants for intoxication/withdrawal mood effects.',
+        firstLabel: 'Short-Term Only, If Severe Agitation or Psychosis Persists',
         monotherapy: ['quetiapine', 'risperidone', 'olanzapine'],
         comboNote: 'Primary intervention is removing the offending agent and observing for resolution. Short-term antimanic coverage only if severe agitation or psychosis persists.',
+        secondLabel: 'Other Options, If Needed',
         secondLine: ['lithium', 'divalproex'],
         avoid: 'Do not commit to lifelong mood-stabilizer diagnosis until mood symptoms persist beyond substance washout.',
         responseKeys: ['ro_resolved', 'ro_persists']
@@ -825,8 +1065,10 @@
         title: 'Organic / Medical Rule-Out',
         badge: 'Especially Age >50',
         summary: 'First-onset mania after age 50 strongly warrants medical/neurologic workup (TSH, metabolic panel, neuroimaging, CNS pathology).',
+        firstLabel: 'Short-Term Symptom Control While Treating the Cause',
         monotherapy: ['quetiapine', 'risperidone', 'divalproex'],
         comboNote: 'Treat underlying endocrine/neurologic etiology directly; if symptomatic mood control is needed in older adults, use lower target doses (e.g., Lithium 0.6–0.8 mEq/L).',
+        secondLabel: 'Other Options, If Needed',
         secondLine: ['lithium'],
         avoid: 'Never assume primary Bipolar I in new-onset late-life mania without ruling out organic causes.',
         responseKeys: ['ro_resolved', 'ro_persists']
@@ -836,8 +1078,10 @@
         title: 'BPD vs. Bipolarity',
         badge: 'Affective Instability',
         summary: 'Borderline Personality Disorder shows chronic abandonment fears & reactive mood shifts; true sustained euphoria & prolonged well-functioning intervals are rare.',
+        firstLabel: 'Only If a True Bipolar Episode Co-Occurs (DBT Comes First)',
         monotherapy: ['lamotrigine', 'quetiapine'],
         comboNote: 'Evidence-based psychotherapy (DBT) is primary for BPD. Only initiate bipolar pharmacotherapy if distinct syndromal mood episodes co-occur.',
+        secondLabel: 'Other Options, If Needed',
         secondLine: ['aripiprazole'],
         avoid: 'Avoid polypharmacy escalation for reactive interpersonal distress when no true manic/hypomanic episode exists.',
         responseKeys: ['ro_bpd_only', 'ro_persists']
@@ -847,8 +1091,10 @@
         title: 'Schizoaffective / Psychotic',
         badge: 'Psychosis Timeline',
         summary: 'Differentiate psychotic mania/depression from schizoaffective disorder (psychosis persisting in the absence of prominent mood symptoms).',
+        firstLabel: 'Antipsychotic Options',
         monotherapy: ['risperidone', 'quetiapine', 'aripiprazole', 'olanzapine'],
         comboNote: 'Establish timeline of delusions/hallucinations relative to mood episodes; antipsychotics anchor care, with mood stabilizers added for affective episodes.',
+        secondLabel: 'Other Options, If Needed',
         secondLine: ['lithium', 'divalproex'],
         avoid: 'Avoid mood-stabilizer monotherapy if primary non-affective psychosis is present.',
         responseKeys: ['ro_persists', 'mania_partial']
@@ -890,7 +1136,7 @@
           'For severe treatment-resistant mania, consider 2nd/3rd-line options including ECT or Clozapine.',
           'Verify serum levels, substance use, and inpatient safety needs.'
         ],
-        suggestedDrugs: ['olanzapine', 'risperidone', 'lithium', 'divalproex']
+        suggestedDrugs: ['olanzapine', 'risperidone', 'carbamazepine', 'clozapine']
       },
       mania_se: {
         id: 'mania_se',
@@ -923,7 +1169,7 @@
         headline: 'Optimize Dose or Add Complementary 1st-Line Agent',
         steps: [
           'Optimize current dose (e.g., Quetiapine to 300 mg; Lurasidone 20→60–120 mg; Cariprazine 1.5→3 mg at Day 15).',
-          'Add Lurasidone or Lumateperone to Lithium/Divalproex, OR add Lamotrigine (halve Lamotrigine dose if on Divalproex).',
+          'Add Lurasidone or Lumateperone to Lithium/Divalproex, OR add Lamotrigine (use the slower valproate schedule if on Divalproex).',
           'Check thyroid (TSH), sleep apnea/hypersomnia, and adherence.'
         ],
         suggestedDrugs: ['lurasidone', 'lumateperone', 'lamotrigine', 'lithium']
@@ -1273,15 +1519,68 @@
       return `
         <button type="button" data-inspect-drug="${d.id}" class="drug-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#072927]/90 border border-[#2b625d]/80 hover:border-[#f2e8cf]/70 hover:bg-[#134a46] text-left">
           <span class="w-2 h-2 rounded-full bg-[#f2e8cf] shadow-[0_0_8px_rgba(251,191,36,0.85)] shrink-0"></span>
-          <span class="text-xs font-semibold text-[#f3f6f4]">${d.name}</span>
+          <span class="text-xs font-semibold text-[#f3f6f4]">${d.name}${d.shortBrand && d.shortBrand !== d.name ? ` <span class="font-normal text-[#b9d6d1]">(${d.shortBrand})</span>` : ''}</span>
           ${subtitle ? `<span class="text-[11px] text-[#8db9b3]">· ${subtitle}</span>` : ''}
           <i data-lucide="info" class="w-3.5 h-3.5 text-[#f2e8cf] ml-0.5 shrink-0"></i>
         </button>
       `;
     }
 
+    // Specifier advice depends on which phase is on screen, so one switch cannot contradict the pathway.
+    function getSpecifierGuidance(presId, specs) {
+      const POLES = { mania: 'mania', hypomania: 'hypomania', bp1_dep: 'depression', bp2_dep: 'depression', bp1_maint: 'maintenance', bp2_maint: 'maintenance', cyclo_fluct: 'cyclothymia', cyclo_watch: 'cyclothymia' };
+      const pole = POLES[presId] || 'ruleout';
+      const out = { pole, notes: [], alerts: [], priority: [], mixedPicks: null };
+      const add = (title, text) => {
+        out.notes.push(`${title}: ${text}`);
+        out.alerts.push(`<strong class="text-[#f2e8cf]">${title}:</strong> ${text}`);
+      };
+
+      if (specs.psychotic) {
+        const text = {
+          mania: 'Psychosis during mood elevation confirms mania rather than hypomania. Favor lithium or divalproex plus an antipsychotic (risperidone, quetiapine, aripiprazole, or olanzapine). Do not pair paliperidone with either.',
+          hypomania: 'By definition this is no longer hypomania. Psychosis during mood elevation makes it mania, so move to the Bipolar I acute mania pathway.',
+          depression: 'Psychosis during depression does NOT establish mania or change Bipolar II to Bipolar I. Include an antipsychotic in the regimen and consider ECT early; psychotic depression is an ECT indication.',
+          maintenance: 'What this means depends on the past episode. Psychosis during an elevated episode indicates mania (Bipolar I); psychosis only during depression does not.',
+          cyclothymia: 'Psychosis does not fit cyclothymic disorder. Reassess for a full mood episode or a primary psychotic disorder.',
+          ruleout: 'Clarify when psychosis occurs relative to mood episodes, and exclude substance and medical causes before settling on a diagnosis.'
+        }[pole];
+        add('Psychotic Features', text);
+        if (pole === 'mania') out.priority.push('lithium', 'divalproex', 'quetiapine', 'risperidone', 'aripiprazole');
+      }
+
+      if (specs.mixed) {
+        if (pole === 'mania') {
+          add('Mixed Features', 'CANMAT (2021) found no drug that qualifies as 1st-line for DSM-5 mania with mixed features. The options below are 2nd-line. Avoid antidepressants.');
+          out.mixedPicks = { label: 'Mania + Mixed Features (CANMAT 2nd-Line)', ids: ['asenapine', 'cariprazine', 'divalproex', 'aripiprazole'] };
+        } else if (pole === 'depression') {
+          add('Mixed Features', 'CANMAT (2021) found no drug that qualifies as 1st-line for DSM-5 depression with mixed features. The options below are 2nd-line. Avoid antidepressants.' + (presId === 'bp2_dep' ? ' Neither is FDA-approved for Bipolar II depression.' : ''));
+          out.mixedPicks = { label: 'Depression + Mixed Features (CANMAT 2nd-Line)', ids: ['cariprazine', 'lurasidone'] };
+        } else if (pole === 'maintenance') {
+          add('Mixed Features', 'After a DSM-IV mixed episode, quetiapine is 1st-line for maintenance, with lithium and olanzapine 2nd-line. Evidence after DSM-5 mixed presentations is mostly expert opinion.');
+          out.mixedPicks = { label: 'Maintenance After a DSM-IV Mixed Episode (Quetiapine 1st, Others 2nd)', ids: ['quetiapine', 'lithium', 'olanzapine'] };
+        } else {
+          add('Mixed Features', 'No drug is ranked 1st-line for mixed features. Avoid antidepressants and confirm the underlying diagnosis first.');
+        }
+      }
+
+      if (specs.rapidCycling) {
+        const base = 'Stop antidepressants, check TSH, and review sleep and substance use.';
+        if (pole === 'mania' || pole === 'hypomania') {
+          add('Rapid Cycling (≥4/yr)', `${base} For the current elevated episode, favor lithium, divalproex, or quetiapine. Lamotrigine does not treat mania; consider it only later, for preventing depression.`);
+          out.priority.push('lithium', 'divalproex', 'quetiapine');
+        } else if (pole === 'ruleout') {
+          add('Rapid Cycling (≥4/yr)', `${base} Confirm that these are distinct mood episodes before treating as bipolar disorder.`);
+        } else {
+          add('Rapid Cycling (≥4/yr)', `${base} Mood stabilizers and quetiapine are the usual backbone; lamotrigine can help when depression predominates.`);
+          out.priority.push('lithium', 'divalproex', 'quetiapine', 'lamotrigine');
+        }
+      }
+      return out;
+    }
+
     function computeWorkingDiagnosis(sym) {
-      const hasFullMania = sym.hospitalizationOrPsychosis || (sym.elevatedMood && sym.duration7d);
+      const hasFullMania = sym.elevatedMood && (sym.hospitalizationOrPsychosis || sym.duration7d);
       const hasHypomania = sym.elevatedMood && sym.duration4d && !hasFullMania;
       let dx = '';
       let dxKey = 'mde';
@@ -1292,7 +1591,7 @@
         dx = 'Bipolar I Disorder (Depressive / Mixed Phase)';
         dxKey = sym.rapid4yr ? 'bp1_mixed' : 'bp1_dep';
         tone = 'amber';
-        rationale = 'History of threshold mania (≥7d or psychosis/hospitalization) plus current ≥2-week MDE establishes Bipolar I — prioritize BD-I depression / mixed regimens and avoid SSRI monotherapy.';
+        rationale = 'History of threshold mania (≥7 days, or any duration with psychosis/hospitalization) plus current ≥2-week MDE establishes Bipolar I — prioritize BD-I depression / mixed regimens and avoid SSRI monotherapy.';
       } else if (hasFullMania) {
         dx = 'Bipolar I Disorder (Acute Mania)';
         dxKey = 'bp1_mania';
@@ -1334,7 +1633,7 @@
 
       const specifiers = [];
       if (sym.rapid4yr) specifiers.push('With Rapid Cycling (≥4 ep/yr)');
-      if (sym.hospitalizationOrPsychosis) specifiers.push('With Psychotic Features / Severe');
+      if (sym.hospitalizationOrPsychosis) specifiers.push(sym.elevatedMood ? 'With Psychotic Features / Severe' : 'Psychosis or Hospitalization Without Mood Elevation: Not Mania by Itself');
       if (sym.elevatedMood && sym.mde2w) specifiers.push('Check for Mixed Features');
 
       return { dx, dxKey, tone, rationale, specifiers };
@@ -1351,10 +1650,10 @@
       }
       if (dxKey === 'bp1_mixed') {
         return [
-          { drugId: 'cariprazine', label: 'Stop SSRI + Cariprazine 3–6 mg/day', type: 'optimal', note: 'FDA-approved for acute mixed episodes and BD-I depression; discontinuing any antidepressant is essential in rapid cycling/mixed states.' },
-          { drugId: 'quetiapine', label: 'Stop SSRI + Quetiapine', type: 'optimal', note: 'Broad-spectrum efficacy across mixed, manic, and depressive phases; calms agitation and restores sleep.' },
-          { drugId: 'asenapine', label: 'Stop SSRI + Asenapine 5–10 mg BID', type: 'good', note: '1st-line CANMAT option for acute manic/mixed episodes.' },
-          { drugId: 'divalproex', label: 'Stop SSRI + Divalproex (Check Pregnancy)', type: 'caution', note: 'Effective for mixed mania and rapid cycling, but requires pregnancy/teratogenicity counseling.' }
+          { drugId: 'cariprazine', label: 'Stop SSRI + Cariprazine 3–6 mg/day', type: 'second', note: 'CANMAT 2nd-line for both mania and depression with DSM-5 mixed features (nothing qualifies as 1st-line). FDA-approved for manic or mixed episodes. Stopping any antidepressant is essential.' },
+          { drugId: 'asenapine', label: 'Stop SSRI + Asenapine 5–10 mg BID', type: 'second', note: 'CANMAT 2nd-line for mania with DSM-5 mixed features; sublingual, so check administration.' },
+          { drugId: 'quetiapine', label: 'Stop SSRI + Quetiapine', type: 'good', badge: 'Unranked Here', note: 'Broad efficacy across poles and helps sleep, but CANMAT does not rank it for acute DSM-5 mixed features. It is 1st-line for maintenance after a DSM-IV mixed episode.' },
+          { drugId: 'divalproex', label: 'Stop SSRI + Divalproex (Check Pregnancy)', type: 'caution', note: 'CANMAT 2nd-line for mania with mixed features, but requires pregnancy testing and teratogenicity counseling first.' }
         ];
       }
       if (dxKey === 'bp1_dep') {
@@ -1367,25 +1666,25 @@
       }
       if (dxKey === 'bp2_dep') {
         return [
-          { drugId: 'lumateperone', label: 'Lumateperone 42 mg/day (FDA BD-II)', type: 'optimal', note: 'One of only two FDA-approved agents for Bipolar II depression; no titration needed and low metabolic burden.' },
-          { drugId: 'quetiapine', label: 'Quetiapine → 300 mg/day (FDA BD-II)', type: 'optimal', note: 'CANMAT 1st-line & FDA-approved for Bipolar II depression; watch for daytime drowsiness (52% in trials).' },
-          { drugId: 'lamotrigine', label: 'Lamotrigine Slow Titration (CANMAT 1st-Line)', type: 'good', note: 'Excellent tolerability and depressive relapse prevention; takes 5+ weeks to reach 200 mg target.' },
-          { drugId: 'ofc', label: 'SSRI Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Unopposed antidepressants risk hypomanic/manic switch and mood destabilization.' }
+          { drugId: 'quetiapine', label: 'Quetiapine → 300 mg/day (1st-Line, FDA BD-II)', type: 'optimal', note: 'The only CANMAT 1st-line drug for Bipolar II depression, and FDA-approved for it; watch for daytime drowsiness (52% in trials) and weight gain.' },
+          { drugId: 'lumateperone', label: 'Lumateperone 42 mg/day (FDA BD-II)', type: 'second', note: 'FDA-approved for Bipolar II depression with no titration and low metabolic burden. CANMAT ranks it 2nd-line because the bipolar II sample was small.' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Slow Titration', type: 'second', note: 'CANMAT 2nd-line for acute Bipolar II depression and 1st-line for maintenance. Well tolerated, but takes about 6 weeks to reach 200 mg.' },
+          { drugId: null, label: 'SSRI Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Unopposed antidepressants risk a switch, especially after past antidepressant agitation, mixed features, or rapid cycling. CANMAT allows sertraline or venlafaxine 2nd-line only in pure, non-mixed Bipolar II depression.' }
         ];
       }
       if (dxKey === 'hypomania') {
         return [
-          { drugId: 'quetiapine', label: 'Quetiapine (1st-Line Elevation Control)', type: 'optimal', note: 'Rapidly stabilizes hypomanic elevation and sleep while protecting against depressive crash.' },
-          { drugId: 'lithium', label: 'Lithium (Broad-Spectrum Stabilizer)', type: 'optimal', note: 'Controls mood elevation and provides gold-standard long-term maintenance.' },
-          { drugId: 'aripiprazole', label: 'Aripiprazole 15 mg/day (Low Sedation)', type: 'good', note: 'Effective for elevated mood with low metabolic risk; watch for akathisia and note lack of depressive protection.' },
+          { drugId: 'quetiapine', label: 'Quetiapine', type: 'good', badge: 'Practice-Based', note: 'No antimanic drug has been formally studied in hypomania. Quetiapine is a reasonable choice from experience: it helps sleep and is 1st-line for Bipolar II depression and maintenance.' },
+          { drugId: 'lithium', label: 'Lithium', type: 'good', badge: 'Practice-Based', note: 'Reasonable when hypomania is frequent, severe, or impairing. Not formally studied in hypomania, but 1st-line for Bipolar II maintenance.' },
+          { drugId: 'aripiprazole', label: 'Aripiprazole 15 mg/day (Low Sedation)', type: 'good', badge: 'Practice-Based', note: 'Extrapolated from mania trials. Low metabolic risk; watch for akathisia, and note it does not protect against depression.' },
           { drugId: 'lamotrigine', label: 'Lamotrigine Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Lamotrigine is not effective for acute mood elevation.' }
         ];
       }
       return [
-        { drugId: 'lamotrigine', label: 'Lamotrigine + Mood Charting', type: 'optimal', note: 'Low-burden option for subthreshold cycling or depressive bipolarity with prospective mood/sleep tracking.' },
-        { drugId: 'lithium', label: 'Lithium (Low-Range Prophylaxis)', type: 'good', note: 'Broad-spectrum mood stabilization if cycling impairs functioning.' },
-        { drugId: 'quetiapine', label: 'Quetiapine (If Prominent Insomnia/Dep)', type: 'good', note: 'Covers both poles if threshold depressive or hypomanic symptoms emerge.' },
-        { drugId: 'ofc', label: 'Unopposed SSRI (Caution / Screen First)', type: 'caution', note: 'Always complete a thorough bipolarity screen before starting an unopposed antidepressant.' }
+        { drugId: 'lamotrigine', label: 'Lamotrigine + Mood Charting', type: 'good', badge: 'Consider', note: 'Low-burden option for subthreshold cycling or depressive bipolarity with prospective mood/sleep tracking. Evidence is limited.' },
+        { drugId: 'lithium', label: 'Lithium (Low-Range Prophylaxis)', type: 'good', badge: 'Consider', note: 'Broad-spectrum mood stabilization if cycling impairs functioning. Evidence at this threshold is limited.' },
+        { drugId: 'quetiapine', label: 'Quetiapine (If Prominent Insomnia/Dep)', type: 'good', badge: 'Consider', note: 'Covers both poles if threshold depressive or hypomanic symptoms emerge.' },
+        { drugId: null, label: 'Unopposed SSRI (Caution / Screen First)', type: 'caution', note: 'Always complete a thorough bipolarity screen before starting an unopposed antidepressant.' }
       ];
     }
 
@@ -1469,48 +1768,42 @@
 
       // Stage 3: DYNAMIC Regimen adjusted by BOTH Stage 2 presentation AND active Specifiers!
       let monoList = [...pres.monotherapy];
-      const specNotes = [];
-      if (state.tree.specifiers.psychotic) {
-        // Move strong antipsychotic/combo anchors to front
-        const priority = ['risperidone', 'quetiapine', 'lithium', 'divalproex', 'olanzapine'];
-        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
-        specNotes.push('Psychotic Features active: prioritize Mood Stabilizer (Li/DVP) + SGA combination (Risperidone, Quetiapine, or Olanzapine).');
+      const spec = getSpecifierGuidance(pres.id, state.tree.specifiers);
+      if (spec.priority.length) {
+        monoList.sort((a, b) => (spec.priority.includes(b) ? 1 : 0) - (spec.priority.includes(a) ? 1 : 0));
       }
-      if (state.tree.specifiers.mixed) {
-        const priority = ['cariprazine', 'asenapine', 'quetiapine', 'divalproex'];
-        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
-        specNotes.push('Mixed Features active: broad-spectrum agents (Cariprazine, Asenapine, Quetiapine, Divalproex) prioritized; avoid antidepressants.');
-      }
-      if (state.tree.specifiers.rapidCycling) {
-        const priority = ['lithium', 'divalproex', 'quetiapine', 'lamotrigine'];
-        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
-        specNotes.push('Rapid Cycling (≥4/yr) active: discontinue antidepressants, check TSH/sleep/substances, prioritize Li/DVP/Quetiapine/Lamotrigine.');
-      }
+      const specNotes = spec.notes;
+      const firstLabel = pres.firstLabel || (spec.mixedPicks && spec.pole !== 'maintenance'
+        ? `1st-Line for ${pres.title} WITHOUT Mixed Features`
+        : `1st-Line Agents for ${pres.title}`);
+      const drugGroup = (label, ids, tone = 'text-[#8db9b3]') => ids && ids.length ? `
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-widest ${tone}">${label}</div>
+            <div class="flex flex-wrap gap-2">${ids.map(id => renderDrugPill(id)).join('')}</div>
+          </div>` : '';
+      const notRec = NOT_RECOMMENDED.filter(n => n.phase === pres.id);
 
       document.getElementById('stage3-content').innerHTML = `
         ${specNotes.length ? `
           <div class="p-3 rounded-xl bg-[#d9936a]/15 border border-[#d9936a]/50 text-xs text-[#f5e7dc] space-y-1">
-            <div class="font-bold text-[#e8b490] uppercase tracking-wider text-[10px]">Specifier-Adjusted Priority Order</div>
+            <div class="font-bold text-[#e8b490] uppercase tracking-wider text-[10px]">Specifier Adjustments</div>
             ${specNotes.map(n => `<div>• ${n}</div>`).join('')}
           </div>
         ` : ''}
-        <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">1st-Line Agents for ${pres.title}</div>
-          <div class="flex flex-wrap gap-2">
-            ${monoList.map(id => renderDrugPill(id)).join('')}
-          </div>
-        </div>
+        ${spec.mixedPicks ? drugGroup(spec.mixedPicks.label, spec.mixedPicks.ids, 'text-[#e8b490]') : ''}
+        ${drugGroup(firstLabel, monoList, pres.firstLabel ? 'text-[#e8b490]' : 'text-emerald-400')}
         <div class="p-3 rounded-xl bg-[#124542]/70 border border-[#7bb4ad]/30 text-xs text-[#e8f1ee] leading-relaxed">
           <strong class="font-semibold text-[#f2e8cf]">Clinical &amp; Combination Strategy:</strong> ${pres.comboNote}
         </div>
-        ${pres.secondLine.length ? `
-          <div class="space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-widest text-[#8db9b3]">2nd-Line / Alternative Agents</div>
-            <div class="flex flex-wrap gap-2">
-              ${pres.secondLine.map(id => renderDrugPill(id)).join('')}
-            </div>
-          </div>
-        ` : ''}
+        ${drugGroup(pres.secondLabel || '2nd-Line Agents', pres.secondLine)}
+        ${drugGroup(pres.newerLabel || 'Newer: FDA-Approved, No CANMAT Rank Yet', pres.newer)}
+        ${drugGroup('3rd-Line / Treatment-Resistant', pres.thirdLine)}
+        ${pres.otherNote ? `<div class="p-3 rounded-xl bg-[#082d2b]/85 border border-[#22524e]/70 text-xs text-[#c9deda] leading-relaxed">${pres.otherNote}</div>` : ''}
+        ${notRec.length ? `
+          <div class="p-3 rounded-xl bg-[#082d2b]/85 border border-rose-500/30 text-xs text-[#c9deda] space-y-1">
+            <div class="font-bold uppercase tracking-wider text-[10px] text-rose-300">Not Recommended Here</div>
+            ${notRec.map(n => `<div><strong class="text-white">${n.name}:</strong> ${n.why}</div>`).join('')}
+          </div>` : ''}
         <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-2">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
           <span><strong class="text-rose-300">Clinical Safeguard:</strong> ${pres.avoid}</span>
@@ -1572,16 +1865,7 @@
       `;
 
       // Specifier Alerts
-      const activeSpecs = [];
-      if (state.tree.specifiers.mixed) {
-        activeSpecs.push('<strong class="text-[#f2e8cf]">Mixed Features Active:</strong> Avoid antidepressant monotherapy (destabilizes mood). Favor broad-spectrum agents with mixed-episode evidence such as Cariprazine, Asenapine, Quetiapine, or Divalproex.');
-      }
-      if (state.tree.specifiers.rapidCycling) {
-        activeSpecs.push('<strong class="text-[#f2e8cf]">Rapid Cycling (≥4 episodes/yr):</strong> Discontinue antidepressants, screen thyroid function (TSH), evaluate sleep disruption and substance use, and prioritize Lithium, Divalproex, Quetiapine, or Lamotrigine.');
-      }
-      if (state.tree.specifiers.psychotic) {
-        activeSpecs.push('<strong class="text-[#f2e8cf]">Psychotic Features Active:</strong> Automatically establishes Bipolar I mania (never hypomania). Favor combination therapy (Lithium or Divalproex + Risperidone, Quetiapine, Olanzapine, or Aripiprazole) for faster stabilization.');
-      }
+      const activeSpecs = spec.alerts;
       const alertsBox = document.getElementById('tree-specifier-alerts');
       if (activeSpecs.length > 0) {
         alertsBox.classList.remove('hidden');
@@ -1678,7 +1962,7 @@
             : opt.type === 'caution'
               ? 'bg-[#d9936a]/20 text-[#e8b490] border border-[#d9936a]/40'
               : 'bg-[#f2e8cf]/15 text-[#f2e8cf] border border-[#f2e8cf]/35';
-        const badgeText = opt.type === 'optimal' ? 'Optimal' : opt.type === 'pitfall' ? 'Pitfall Test' : opt.type === 'caution' ? 'Caution' : '1st-Line';
+        const badgeText = opt.badge ? opt.badge : opt.type === 'second' ? '2nd-Line' : opt.type === 'optimal' ? 'Optimal' : opt.type === 'pitfall' ? 'Pitfall Test' : opt.type === 'caution' ? 'Caution' : '1st-Line';
         return `
           <div class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 ${selected ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#3c7b75]'}">
             <button type="button" data-sim-option="${idx}" class="text-left space-y-1.5 w-full">
@@ -1689,10 +1973,10 @@
             </button>
             <div class="flex items-center justify-between pt-1.5 border-t border-[#22524e]/70">
               <span class="text-[11px] ${selected ? 'text-[#f2e8cf] font-medium' : 'text-[#8db9b3]'}">${selected ? 'Active regimen' : 'Click to prescribe'}</span>
-              <button type="button" data-inspect-drug="${opt.drugId}" class="text-[11px] font-semibold text-[#f2e8cf] hover:text-white flex items-center gap-1">
-                <i data-lucide="pill" class="w-3 h-3"></i>
-                Drug Info
-              </button>
+              ${DRUGS[opt.drugId] ? `<button type="button" data-inspect-drug="${opt.drugId}" class="text-[11px] font-semibold text-[#f2e8cf] hover:text-white flex items-center gap-1 text-right">
+                <i data-lucide="pill" class="w-3 h-3 shrink-0"></i>
+                ${DRUGS[opt.drugId].shortBrand} info
+              </button>` : ''}
             </div>
           </div>
         `;
@@ -1898,7 +2182,7 @@
       const p = drug.phases[phaseId];
       if (!p) return false;
       const r = p.rank.toLowerCase();
-      return !(r.includes('not') || r.includes('avoid') || r.includes('off-label'));
+      return p.fda || !(r.includes('not') || r.includes('avoid') || r.includes('off-label'));
     }
 
     function phaseScore(drug, phaseId) {
@@ -1964,6 +2248,13 @@
         ${hasFilter ? `<button type="button" data-clear-formulary="1" class="font-semibold text-[#e8b490] hover:text-[#f2e8cf] underline underline-offset-2">Reset filters</button>` : ''}
       `;
 
+      const avoidList = NOT_RECOMMENDED.filter(n => (activePhase === 'all' || n.phase === activePhase) && (!q || `${n.name} ${n.why}`.toLowerCase().includes(q)));
+      document.getElementById('formulary-avoid').innerHTML = avoidList.length ? `
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <h3 class="text-[11px] font-bold uppercase tracking-widest text-rose-300">Not Recommended</h3>
+          ${avoidList.map(n => `<div class="text-xs text-[#c9deda] leading-relaxed"><strong class="text-white">${n.name}</strong> · ${phaseLabels[n.phase]}: ${n.why}</div>`).join('')}
+        </div>` : '';
+
       const grid = document.getElementById('formulary-grid');
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-[#8db9b3]">No medications match that filter. Try clearing the search or choosing "All Drugs".</div>`;
@@ -2020,7 +2311,7 @@
       return `
         <div class="px-2 py-1 rounded-lg border text-[11px] flex items-center justify-between gap-1 ${cls} ${ring}">
           <span class="font-semibold">${label}</span>
-          <span class="truncate">${info.fda ? 'FDA ✓' : info.rank.split(' ')[0]}</span>
+          <span class="truncate">${info.fda ? 'FDA ✓' : isAvoid ? '—' : info.rank.split(' ')[0]}</span>
         </div>
       `;
     }
