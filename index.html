@@ -664,6 +664,7 @@
           'Major depressive episode is common (~60% of manic episodes immediately precede MDE) but NOT required for diagnosis.',
           '90% of patients with a single manic episode go on to have recurrent mood episodes.'
         ],
+        presentations: ['mania', 'bp1_dep', 'bp1_maint'],
         defaultPresentation: 'mania'
       },
       bipolar2: {
@@ -678,6 +679,7 @@
           'Not merely a "milder" form: patients spend substantial time depressed, often misdiagnosed as MDD for years.',
           '5–15% of Bipolar II diagnoses eventually convert to Bipolar I if a full manic episode emerges.'
         ],
+        presentations: ['hypomania', 'bp2_dep', 'bp2_maint'],
         defaultPresentation: 'bp2_dep'
       },
       cyclothymia: {
@@ -691,7 +693,8 @@
           'Monitor prospectively with daily mood/sleep charting — some patients progress to Bipolar I or II.',
           'Psychoeducation, sleep/circadian stabilization, and cautious pharmacotherapy if functionally impairing.'
         ],
-        defaultPresentation: 'maintenance'
+        presentations: ['cyclo_fluct', 'cyclo_watch'],
+        defaultPresentation: 'cyclo_fluct'
       },
       ruleout: {
         id: 'ruleout',
@@ -705,63 +708,374 @@
           'Borderline Personality Disorder: Early-onset interpersonal/self-image instability & abandonment fears; true euphoria & prolonged well-functioning intervals are rare.',
           'Schizoaffective / Schizophrenia: Psychotic symptoms persisting in the absence of prominent mood episodes.'
         ],
-        defaultPresentation: 'mania'
+        presentations: ['ro_substance', 'ro_medical', 'ro_bpd', 'ro_psychotic'],
+        defaultPresentation: 'ro_substance'
       }
     };
 
     const PRESENTATION_NODES = {
+      // --- Bipolar I Branches ---
       mania: {
         id: 'mania',
-        title: 'Acute Mania / Hypomania',
+        title: 'Acute Mania (BD-I)',
         badge: 'Elevated Pole',
-        accent: 'amber',
         summary: 'Rapid mood stabilization, sleep restoration, and safety. Discontinue any active antidepressants or stimulants immediately.',
         monotherapy: ['lithium', 'quetiapine', 'divalproex', 'asenapine', 'aripiprazole', 'risperidone', 'cariprazine'],
         comboNote: 'Combination therapy (Quetiapine, Aripiprazole, Risperidone, or Asenapine + Lithium or Divalproex) yields ~20% higher response rates in severe or urgent mania.',
         secondLine: ['olanzapine'],
-        avoid: 'STOP antidepressants immediately. Lamotrigine is NOT effective for acute mania.'
+        avoid: 'STOP antidepressants immediately. Lamotrigine is NOT effective for acute mania.',
+        responseKeys: ['mania_full', 'mania_partial', 'mania_nonresponse', 'mania_se']
       },
       bp1_dep: {
         id: 'bp1_dep',
         title: 'Acute Bipolar I Depression',
-        badge: 'Depressive Pole (BD-I)',
-        accent: 'indigo',
-        summary: 'Prioritize agents with proven efficacy and low switch risk. Never use antidepressant monotherapy in Bipolar I.',
+        badge: 'Depressive Pole',
+        summary: 'Prioritize agents with proven BD-I depression efficacy and low switch risk. Never use antidepressant monotherapy in Bipolar I.',
         monotherapy: ['quetiapine', 'lithium', 'lamotrigine', 'cariprazine', 'lurasidone'],
         comboNote: 'Lurasidone + Lithium/Divalproex is a top CANMAT 1st-line option. Lumateperone and Olanzapine-Fluoxetine (OFC) are FDA-approved (CANMAT 2nd-line).',
         secondLine: ['lumateperone', 'ofc', 'divalproex'],
-        avoid: 'AVOID antidepressant monotherapy in Bipolar I due to high risk of manic switch and rapid cycling.'
+        avoid: 'AVOID antidepressant monotherapy in Bipolar I due to high risk of manic switch and rapid cycling.',
+        responseKeys: ['dep_full', 'dep_partial', 'dep_nonresponse', 'dep_se', 'dep_switch']
+      },
+      bp1_maint: {
+        id: 'bp1_maint',
+        title: 'Bipolar I Maintenance',
+        badge: 'Relapse Prevention',
+        summary: 'Continue the acute-phase regimen that achieved remission, matched to predominant manic vs. depressive polarity.',
+        monotherapy: ['lithium', 'quetiapine', 'lamotrigine', 'divalproex', 'aripiprazole', 'asenapine'],
+        comboNote: 'Polarity matching: Lithium & Quetiapine protect both poles; Lamotrigine excels at depressive relapse prevention; Aripiprazole (incl. LAI) prevents manic relapse only.',
+        secondLine: ['olanzapine', 'risperidone'],
+        avoid: 'Avoid abrupt discontinuation of lithium or mood stabilizers (high rebound relapse risk).',
+        responseKeys: ['maint_stable', 'maint_breakthrough_mania', 'maint_breakthrough_dep', 'maint_se']
+      },
+
+      // --- Bipolar II Branches ---
+      hypomania: {
+        id: 'hypomania',
+        title: 'Acute Hypomania (BD-II)',
+        badge: 'Sub-Manic Elevation',
+        summary: '≥4 days of observable mood/energy elevation without psychosis or hospitalization. Stop activating agents and stabilize sleep.',
+        monotherapy: ['quetiapine', 'lithium', 'divalproex', 'risperidone', 'aripiprazole'],
+        comboNote: 'Focus on tolerability and long-term Bipolar II maintenance compatibility; review sleep, caffeine/stimulants, and any active antidepressants.',
+        secondLine: ['asenapine', 'cariprazine'],
+        avoid: 'Taper/stop activating antidepressants or stimulants; monitor closely for progression to full mania (which reclassifies to BD-I).',
+        responseKeys: ['mania_full', 'mania_partial', 'mania_se']
       },
       bp2_dep: {
         id: 'bp2_dep',
         title: 'Acute Bipolar II Depression',
-        badge: 'Depressive Pole (BD-II)',
-        accent: 'violet',
+        badge: 'Primary BD-II Burden',
         summary: 'Only Quetiapine and Lumateperone carry explicit FDA approval for Bipolar II depression; CANMAT also supports Lithium and Lamotrigine.',
         monotherapy: ['quetiapine', 'lumateperone', 'lamotrigine', 'lithium'],
-        comboNote: 'Consider tolerability and long-term maintenance polarity; adjunctive SSRIs/bupropion only with mood-stabilizing coverage and close switch monitoring.',
+        comboNote: 'Balance rapid relief (Quetiapine, Lumateperone) against long-term tolerability (Lamotrigine, Lithium). Adjunctive SSRIs/bupropion only with mood-stabilizing coverage.',
         secondLine: ['divalproex'],
-        avoid: 'Screen carefully for subsyndromal hypomania or mixed features before considering any adjunctive antidepressant.'
+        avoid: 'Screen carefully for subsyndromal hypomania or mixed features before considering any adjunctive antidepressant.',
+        responseKeys: ['dep_full', 'dep_partial', 'dep_nonresponse', 'dep_se', 'dep_switch']
       },
-      maintenance: {
-        id: 'maintenance',
-        title: 'Maintenance & Relapse Prevention',
-        badge: 'Long-Term Stability',
-        accent: 'emerald',
-        summary: 'Continue the acute-phase regimen that achieved remission, tailored to predominant polarity (manic vs. depressive).',
-        monotherapy: ['lithium', 'quetiapine', 'lamotrigine', 'divalproex', 'aripiprazole', 'asenapine'],
-        comboNote: 'Polarity matching: Lithium & Quetiapine protect both poles; Lamotrigine excels at depressive relapse prevention; Aripiprazole (incl. LAI) prevents manic relapse only.',
-        secondLine: ['olanzapine', 'risperidone'],
-        avoid: 'Avoid abrupt discontinuation of lithium or mood stabilizers (high rebound relapse risk).'
+      bp2_maint: {
+        id: 'bp2_maint',
+        title: 'Bipolar II Maintenance',
+        badge: 'Depressive Prophylaxis',
+        summary: 'Bipolar II patients spend most symptomatic time depressed; prioritize depressive relapse prevention and tolerability.',
+        monotherapy: ['quetiapine', 'lithium', 'lamotrigine'],
+        comboNote: 'CANMAT/ISBD lists Quetiapine, Lithium, and Lamotrigine monotherapies as 1st-line maintenance options for Bipolar II.',
+        secondLine: ['lumateperone', 'divalproex'],
+        avoid: 'Avoid agents that only prevent mania (e.g., Aripiprazole monotherapy) when depressive episodes dominate the course.',
+        responseKeys: ['maint_stable', 'maint_breakthrough_dep', 'maint_breakthrough_mania', 'maint_se']
+      },
+
+      // --- Cyclothymia Branches ---
+      cyclo_fluct: {
+        id: 'cyclo_fluct',
+        title: 'Subthreshold Mood Cycling',
+        badge: 'Fluctuating Course',
+        summary: 'Persistent alternating subthreshold hypomanic and depressive periods for ≥2 years without meeting full episode criteria.',
+        monotherapy: ['lamotrigine', 'lithium', 'quetiapine'],
+        comboNote: 'Start with structured psychoeducation, sleep/circadian rhythm therapy, and mood charting; add low-burden mood stabilization when functioning is impaired.',
+        secondLine: ['divalproex'],
+        avoid: 'Avoid unopposed antidepressants, which can destabilize cycling or precipitate threshold hypomania/mania.',
+        responseKeys: ['cyclo_stable', 'cyclo_convert', 'dep_se']
+      },
+      cyclo_watch: {
+        id: 'cyclo_watch',
+        title: 'Conversion & Comorbidity Watch',
+        badge: 'Longitudinal Tracking',
+        summary: 'Prospective daily mood/sleep tracking to detect conversion to Bipolar I or II and address comorbid anxiety or substance use.',
+        monotherapy: ['lamotrigine', 'lithium'],
+        comboNote: 'Re-evaluate diagnosis immediately if a full ≥4-day hypomanic, ≥7-day manic, or ≥2-week major depressive episode emerges.',
+        secondLine: ['quetiapine'],
+        avoid: 'Do not dismiss chronic instability as benign temperament if distress or functional strain is mounting.',
+        responseKeys: ['cyclo_stable', 'cyclo_convert']
+      },
+
+      // --- Differential Rule-Out Branches ---
+      ro_substance: {
+        id: 'ro_substance',
+        title: 'Substance / Med-Induced',
+        badge: 'Exogenous Trigger',
+        summary: 'Evaluate stimulants, corticosteroids, L-dopa, antidepressants, cannabis, or illicit stimulants for intoxication/withdrawal mood effects.',
+        monotherapy: ['quetiapine', 'risperidone', 'olanzapine'],
+        comboNote: 'Primary intervention is removing the offending agent and observing for resolution. Short-term antimanic coverage only if severe agitation or psychosis persists.',
+        secondLine: ['lithium', 'divalproex'],
+        avoid: 'Do not commit to lifelong mood-stabilizer diagnosis until mood symptoms persist beyond substance washout.',
+        responseKeys: ['ro_resolved', 'ro_persists']
+      },
+      ro_medical: {
+        id: 'ro_medical',
+        title: 'Organic / Medical Rule-Out',
+        badge: 'Especially Age >50',
+        summary: 'First-onset mania after age 50 strongly warrants medical/neurologic workup (TSH, metabolic panel, neuroimaging, CNS pathology).',
+        monotherapy: ['quetiapine', 'risperidone', 'divalproex'],
+        comboNote: 'Treat underlying endocrine/neurologic etiology directly; if symptomatic mood control is needed in older adults, use lower target doses (e.g., Lithium 0.6–0.8 mEq/L).',
+        secondLine: ['lithium'],
+        avoid: 'Never assume primary Bipolar I in new-onset late-life mania without ruling out organic causes.',
+        responseKeys: ['ro_resolved', 'ro_persists']
+      },
+      ro_bpd: {
+        id: 'ro_bpd',
+        title: 'BPD vs. Bipolarity',
+        badge: 'Affective Instability',
+        summary: 'Borderline Personality Disorder shows chronic abandonment fears & reactive mood shifts; true sustained euphoria & prolonged well-functioning intervals are rare.',
+        monotherapy: ['lamotrigine', 'quetiapine'],
+        comboNote: 'Evidence-based psychotherapy (DBT) is primary for BPD. Only initiate bipolar pharmacotherapy if distinct syndromal mood episodes co-occur.',
+        secondLine: ['aripiprazole'],
+        avoid: 'Avoid polypharmacy escalation for reactive interpersonal distress when no true manic/hypomanic episode exists.',
+        responseKeys: ['ro_bpd_only', 'ro_persists']
+      },
+      ro_psychotic: {
+        id: 'ro_psychotic',
+        title: 'Schizoaffective / Psychotic',
+        badge: 'Psychosis Timeline',
+        summary: 'Differentiate psychotic mania/depression from schizoaffective disorder (psychosis persisting in the absence of prominent mood symptoms).',
+        monotherapy: ['risperidone', 'quetiapine', 'aripiprazole', 'olanzapine'],
+        comboNote: 'Establish timeline of delusions/hallucinations relative to mood episodes; antipsychotics anchor care, with mood stabilizers added for affective episodes.',
+        secondLine: ['lithium', 'divalproex'],
+        avoid: 'Avoid mood-stabilizer monotherapy if primary non-affective psychosis is present.',
+        responseKeys: ['ro_persists', 'mania_partial']
       }
     };
 
     const RESPONSE_BRANCHES = {
+      mania_full: {
+        id: 'mania_full',
+        label: 'Full Remission',
+        icon: 'check-circle-2',
+        headline: 'Transition to Maintenance & Protect Sleep',
+        steps: [
+          'Continue the antimanic regimen that achieved stabilization rather than switching unnecessarily.',
+          'Adjust Lithium to maintenance trough (0.6–0.8 mEq/L; 0.4–0.6 prophylaxis) or maintain effective SGA/Divalproex dose.',
+          'Reinforce sleep/circadian stability and prospective mood charting.'
+        ],
+        suggestedDrugs: ['lithium', 'quetiapine', 'divalproex', 'aripiprazole']
+      },
+      mania_partial: {
+        id: 'mania_partial',
+        label: 'Partial Response',
+        icon: 'trending-up',
+        headline: 'Optimize Level or Escalate to Combination Therapy',
+        steps: [
+          'Check adherence and optimize trough levels (Lithium 0.8–1.0 mEq/L; Divalproex ~85–100 mcg/mL).',
+          'Combine an SGA (Quetiapine, Aripiprazole, Risperidone, or Asenapine) with Lithium or Divalproex (~20% higher acute response).',
+          'Re-screen for hidden stimulants, caffeine, sleep deprivation, or mixed depressive symptoms.'
+        ],
+        suggestedDrugs: ['lithium', 'divalproex', 'risperidone', 'quetiapine']
+      },
+      mania_nonresponse: {
+        id: 'mania_nonresponse',
+        label: 'Refractory Mania',
+        icon: 'refresh-cw',
+        headline: 'Switch Class or Escalate to 2nd/3rd-Line Rescue',
+        steps: [
+          'Switch across mood stabilizer classes (Lithium ↔ Divalproex) or switch to high-efficacy SGA (Olanzapine, Risperidone).',
+          'For severe treatment-resistant mania, consider 2nd/3rd-line options including ECT or Clozapine.',
+          'Verify serum levels, substance use, and inpatient safety needs.'
+        ],
+        suggestedDrugs: ['olanzapine', 'risperidone', 'lithium', 'divalproex']
+      },
+      mania_se: {
+        id: 'mania_se',
+        label: 'Intolerable Side Effect',
+        icon: 'shield-alert',
+        headline: 'Tolerability-Driven Antimanic Pivot',
+        steps: [
+          'Akathisia / EPS (Aripiprazole, Risperidone, Cariprazine) → Reduce dose or pivot to Quetiapine, Lithium, or Divalproex.',
+          'Heavy sedation / metabolic gain (Quetiapine, Olanzapine, Divalproex) → Pivot to Aripiprazole, Cariprazine, or Lithium.',
+          'Lithium GI upset/tremor → Give after meals, switch to sustained-release, or check trough for toxicity (>1.2 mEq/L).'
+        ],
+        suggestedDrugs: ['aripiprazole', 'cariprazine', 'lithium', 'quetiapine']
+      },
+      dep_full: {
+        id: 'dep_full',
+        label: 'Full Remission',
+        icon: 'check-circle-2',
+        headline: 'Consolidate into Depressive-Polarity Maintenance',
+        steps: [
+          'Maintain the effective antidepressant-sparing bipolar regimen (Quetiapine, Lithium, Lamotrigine, Lurasidone, or Lumateperone).',
+          'If an adjunctive SSRI/bupropion was used, evaluate careful tapering once euthymia stabilizes to minimize cycling risk.',
+          'Continue metabolic/lab monitoring and circadian routine.'
+        ],
+        suggestedDrugs: ['lamotrigine', 'lithium', 'quetiapine', 'lumateperone']
+      },
+      dep_partial: {
+        id: 'dep_partial',
+        label: 'Partial Response',
+        icon: 'trending-up',
+        headline: 'Optimize Dose or Add Complementary 1st-Line Agent',
+        steps: [
+          'Optimize current dose (e.g., Quetiapine to 300 mg; Lurasidone 20→60–120 mg; Cariprazine 1.5→3 mg at Day 15).',
+          'Add Lurasidone or Lumateperone to Lithium/Divalproex, OR add Lamotrigine (halve Lamotrigine dose if on Divalproex).',
+          'Check thyroid (TSH), sleep apnea/hypersomnia, and adherence.'
+        ],
+        suggestedDrugs: ['lurasidone', 'lumateperone', 'lamotrigine', 'lithium']
+      },
+      dep_nonresponse: {
+        id: 'dep_nonresponse',
+        label: 'Non-Response',
+        icon: 'refresh-cw',
+        headline: 'Switch Class or Consider 2nd-Line / Interventional Care',
+        steps: [
+          'Switch to a distinct FDA-approved/1st-line option (e.g., Quetiapine ↔ Lurasidone/Cariprazine/Lumateperone, or Lithium/Lamotrigine).',
+          'Consider 2nd-line Olanzapine-Fluoxetine (monitor metabolic risk) or carefully monitored adjunctive bupropion/SSRI with mood stabilizer.',
+          'For severe, psychotic, or suicidal bipolar depression, consider ECT.'
+        ],
+        suggestedDrugs: ['cariprazine', 'ofc', 'quetiapine', 'lithium']
+      },
+      dep_se: {
+        id: 'dep_se',
+        label: 'Intolerable Side Effect',
+        icon: 'shield-alert',
+        headline: 'Targeted Tolerability Pivot for Bipolar Depression',
+        steps: [
+          'Sedation or weight gain (Quetiapine, OFC) → Pivot to Lurasidone, Cariprazine, Lumateperone, or Lamotrigine.',
+          'Akathisia / restlessness (Lurasidone, Cariprazine) → Pivot to Lumateperone, Lamotrigine, Quetiapine, or Lithium.',
+          'ANY suspicious rash on Lamotrigine → Discontinue immediately and evaluate for Stevens-Johnson Syndrome (SJS).'
+        ],
+        suggestedDrugs: ['lumateperone', 'lurasidone', 'lamotrigine', 'lithium']
+      },
+      dep_switch: {
+        id: 'dep_switch',
+        label: 'Manic Switch / Cycling',
+        icon: 'zap',
+        headline: 'Immediate Antidepressant Stop & Antimanic Rescue',
+        steps: [
+          'Discontinue any antidepressant or activating agent immediately.',
+          'Initiate or optimize a 1st-line antimanic agent (Lithium, Quetiapine, Divalproex, Risperidone, or Cariprazine).',
+          'Evaluate thyroid function, sleep loss, and substance use if rapid cycling (≥4 ep/yr) emerges.'
+        ],
+        suggestedDrugs: ['lithium', 'quetiapine', 'divalproex', 'cariprazine']
+      },
+      maint_stable: {
+        id: 'maint_stable',
+        label: 'Sustained Euthymia',
+        icon: 'check-circle-2',
+        headline: 'Continue Maintenance & Routine Lab Surveillance',
+        steps: [
+          'Maintain current dose; avoid unnecessary regimen changes during stability.',
+          'Keep scheduled lab surveillance (Lithium: trough, eGFR, TSH, annual calcium; SGA: weight, fasting glucose, lipids).',
+          'Review early-warning relapse signs (sleep drop, racing thoughts, hypersomnia).'
+        ],
+        suggestedDrugs: ['lithium', 'lamotrigine', 'quetiapine', 'aripiprazole']
+      },
+      maint_breakthrough_mania: {
+        id: 'maint_breakthrough_mania',
+        label: 'Breakthrough Mania',
+        icon: 'zap',
+        headline: 'Optimize Antimanic Coverage & Add Acute SGA',
+        steps: [
+          'Check serum trough levels and adherence immediately; stop any recent steroids, stimulants, or antidepressants.',
+          'Add an acute 1st-line antimanic SGA (Quetiapine, Risperidone, Aripiprazole, or Asenapine) to existing mood stabilizer.',
+          'If adherence is the barrier in manic-predominant BD-I, consider long-acting injectable (LAI) Aripiprazole.'
+        ],
+        suggestedDrugs: ['risperidone', 'quetiapine', 'aripiprazole', 'divalproex']
+      },
+      maint_breakthrough_dep: {
+        id: 'maint_breakthrough_dep',
+        label: 'Breakthrough Depression',
+        icon: 'trending-up',
+        headline: 'Augment for Depressive Polarity Protection',
+        steps: [
+          'Verify mood stabilizer trough level and thyroid status (TSH).',
+          'Add Lurasidone, Lumateperone, Quetiapine, or Lamotrigine (remember 50% Lamotrigine dose reduction with Divalproex).',
+          'Avoid adding unopposed antidepressants.'
+        ],
+        suggestedDrugs: ['lurasidone', 'lumateperone', 'lamotrigine', 'quetiapine']
+      },
+      maint_se: {
+        id: 'maint_se',
+        label: 'Long-Term Side Effect',
+        icon: 'shield-alert',
+        headline: 'Cross-Taper to Better-Tolerated Maintenance Agent',
+        steps: [
+          'Metabolic syndrome on Quetiapine/Olanzapine → Cross-taper toward Lamotrigine, Lithium, Lurasidone, or Aripiprazole (if manic-predominant).',
+          'Lithium renal/thyroid changes → Treat hypothyroidism or cross-taper gradually (never abruptly) to Divalproex, Quetiapine, or Lamotrigine.',
+          'Monitor closely for rebound relapse during any maintenance transition.'
+        ],
+        suggestedDrugs: ['lamotrigine', 'lurasidone', 'aripiprazole', 'lithium']
+      },
+      cyclo_stable: {
+        id: 'cyclo_stable',
+        label: 'Stabilized Symptoms',
+        icon: 'check-circle-2',
+        headline: 'Maintain Circadian Routine & Prospective Charting',
+        steps: [
+          'Continue sleep regularity, psychoeducation, and low-burden pharmacotherapy if initiated.',
+          'Review mood logs quarterly to confirm absence of full syndromal episodes.'
+        ],
+        suggestedDrugs: ['lamotrigine', 'lithium']
+      },
+      cyclo_convert: {
+        id: 'cyclo_convert',
+        label: 'Full Episode Emerges',
+        icon: 'zap',
+        headline: 'Reclassify Diagnosis to Bipolar I or Bipolar II',
+        steps: [
+          'If a full ≥4-day hypomanic + ≥2-week MDE occurs → Reclassify to Bipolar II Disorder.',
+          'If a ≥7-day manic episode or psychosis/hospitalization occurs → Reclassify to Bipolar I Disorder.',
+          'Switch to Stage 1 Bipolar I or II pathway for full guideline-based acute and maintenance care.'
+        ],
+        suggestedDrugs: ['quetiapine', 'lithium', 'lamotrigine', 'lumateperone']
+      },
+      ro_resolved: {
+        id: 'ro_resolved',
+        label: 'Resolved After Fix',
+        icon: 'check-circle-2',
+        headline: 'Secondary Cause Confirmed — Avoid Lifelong BD Label',
+        steps: [
+          'Document specific trigger (medication, substance, or medical condition) clearly in chart.',
+          'Taper any short-term rescue antipsychotic once euthymic and monitor off mood stabilizers.',
+          'Educate patient on avoiding triggering agents in the future.'
+        ],
+        suggestedDrugs: ['quetiapine', 'risperidone']
+      },
+      ro_persists: {
+        id: 'ro_persists',
+        label: 'Mood Episodes Persist',
+        icon: 'refresh-cw',
+        headline: 'Treat Primary Bipolar / Schizoaffective Disorder',
+        steps: [
+          'Persistent syndromal mood episodes after washout/medical correction support primary Bipolar Disorder.',
+          'Return to Stage 1 (Bipolar I or II) and initiate 1st-line mood-stabilizing therapy.',
+          'If psychosis persists outside mood episodes, anchor with an antipsychotic for schizoaffective care.'
+        ],
+        suggestedDrugs: ['lithium', 'quetiapine', 'risperidone', 'divalproex']
+      },
+      ro_bpd_only: {
+        id: 'ro_bpd_only',
+        label: 'Primary BPD Confirmed',
+        icon: 'check-circle-2',
+        headline: 'Prioritize Psychotherapy (DBT) & Deprescribe Excess Meds',
+        steps: [
+          'Refer for structured Dialectical Behavior Therapy (DBT) or Mentalization-Based Therapy.',
+          'Avoid escalating polypharmacy for reactive affective shifts without syndromal episodes.',
+          'Treat discrete comorbidities (e.g., trauma, depression) conservatively.'
+        ],
+        suggestedDrugs: ['lamotrigine', 'quetiapine']
+      },
+      // Legacy aliases for Case Simulator outcomes
       full: {
         id: 'full',
-        label: 'Full Response',
+        label: 'Full Remission',
         icon: 'check-circle-2',
-        tone: 'emerald',
         headline: 'Transition to Maintenance & Relapse Prevention',
         steps: [
           'Continue the acute regimen that achieved stabilization rather than switching unnecessarily.',
@@ -774,7 +1088,6 @@
         id: 'partial',
         label: 'Partial Response',
         icon: 'trending-up',
-        tone: 'amber',
         headline: 'Optimize Dose / Serum Level or Augment (Combination Therapy)',
         steps: [
           'Verify adherence and optimize dose/trough level (Lithium 0.8–1.0 in mania; Divalproex ~85–100 mcg/mL).',
@@ -787,7 +1100,6 @@
         id: 'nonresponse',
         label: 'Non-Response',
         icon: 'refresh-cw',
-        tone: 'indigo',
         headline: 'Re-Verify Diagnosis & Switch Pharmacologic Class',
         steps: [
           'Re-check adherence, substance use, thyroid status, and hidden mixed features.',
@@ -798,9 +1110,8 @@
       },
       sideeffects: {
         id: 'sideeffects',
-        label: 'Intolerable Side Effects',
+        label: 'Intolerable Side Effect',
         icon: 'shield-alert',
-        tone: 'orange',
         headline: 'Targeted Tolerability-Driven Pivot',
         steps: [
           'Weight gain / metabolic burden (Olanzapine, Quetiapine, Divalproex) → Pivot to Lurasidone, Cariprazine, Lumateperone, Lamotrigine, or Aripiprazole.',
@@ -814,7 +1125,6 @@
         id: 'switch',
         label: 'Manic Switch / Cycling',
         icon: 'zap',
-        tone: 'rose',
         headline: 'Immediate Antidepressant Discontinuation & Antimanic Rescue',
         steps: [
           'Discontinue any antidepressant or stimulant immediately.',
@@ -844,15 +1154,7 @@
           subthreshold2y: false,
           rapid4yr: false,
           priorAdSwitch: false
-        },
-        baselineMania: 82,
-        baselineDep: 12,
-        recommendedOptions: [
-          { drugId: 'lithium', label: 'Lithium + Risperidone (1st-Line Combo)', type: 'optimal', note: 'Optimal for severe psychotic mania: combination therapy boosts response rates by ~20% and rapidly controls psychosis.' },
-          { drugId: 'quetiapine', label: 'Quetiapine 400–800 mg/day (1st-Line)', type: 'good', note: 'Strong 1st-line monotherapy for acute mania with rapid sleep restoration; watch for sedation/orthostasis.' },
-          { drugId: 'divalproex', label: 'Divalproex Oral Loading 25 mg/kg (1st-Line)', type: 'good', note: 'Rapid antimanic loading option; often paired with an SGA when psychotic features are prominent.' },
-          { drugId: 'lamotrigine', label: 'Lamotrigine Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Lamotrigine is NOT effective for acute mania and requires a 5-week slow titration due to SJS risk.' }
-        ]
+        }
       },
       case2: {
         id: 'case2',
@@ -869,15 +1171,7 @@
           subthreshold2y: false,
           rapid4yr: false,
           priorAdSwitch: true
-        },
-        baselineMania: 18,
-        baselineDep: 78,
-        recommendedOptions: [
-          { drugId: 'lumateperone', label: 'Lumateperone 42 mg/day (FDA BD-II)', type: 'optimal', note: 'One of only two FDA-approved agents for Bipolar II depression; no titration needed and low metabolic burden.' },
-          { drugId: 'quetiapine', label: 'Quetiapine → 300 mg/day (FDA BD-II)', type: 'optimal', note: 'CANMAT 1st-line & FDA-approved for Bipolar II depression; monitor for daytime drowsiness (52% in trials) and weight gain.' },
-          { drugId: 'lamotrigine', label: 'Lamotrigine Slow Titration (CANMAT 1st-Line)', type: 'good', note: 'Excellent long-term tolerability and depressive relapse prevention; takes 5+ weeks to reach 200 mg target.' },
-          { drugId: 'ofc', label: 'SSRI Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Antidepressant monotherapy triggered agitation/hypomania previously and risks mood destabilization.' }
-        ]
+        }
       },
       case3: {
         id: 'case3',
@@ -894,15 +1188,7 @@
           subthreshold2y: false,
           rapid4yr: false,
           priorAdSwitch: false
-        },
-        baselineMania: 10,
-        baselineDep: 80,
-        recommendedOptions: [
-          { drugId: 'lurasidone', label: 'Lurasidone 20–120 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved & CANMAT 1st-line for BD-I depression with favorable metabolic profile and lower sedation than quetiapine.' },
-          { drugId: 'cariprazine', label: 'Cariprazine 1.5–3 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved for BD-I depression and mania with low weight/metabolic risk; monitor for delayed akathisia over weeks.' },
-          { drugId: 'lithium', label: 'Lithium (Target 0.6–0.8 mEq/L)', type: 'good', note: 'CANMAT 1st-line across both poles with strong relapse prophylaxis; check renal/TSH/calcium.' },
-          { drugId: 'ofc', label: 'Olanzapine-Fluoxetine (High Metabolic Risk)', type: 'caution', note: 'FDA-approved for BD-I depression, but pronounced weight gain and hyperglycemia make it a poor fit given pre-diabetes.' }
-        ]
+        }
       },
       case4: {
         id: 'case4',
@@ -919,22 +1205,14 @@
           subthreshold2y: false,
           rapid4yr: true,
           priorAdSwitch: true
-        },
-        baselineMania: 64,
-        baselineDep: 68,
-        recommendedOptions: [
-          { drugId: 'cariprazine', label: 'Stop SSRI + Cariprazine 3–6 mg/day', type: 'optimal', note: 'FDA-approved for acute mixed episodes and BD-I depression; discontinuing the SSRI is essential in rapid cycling/mixed states.' },
-          { drugId: 'quetiapine', label: 'Stop SSRI + Quetiapine', type: 'optimal', note: 'Broad-spectrum efficacy across mixed, manic, and depressive phases; helps rapidly calm agitation and insomnia.' },
-          { drugId: 'asenapine', label: 'Stop SSRI + Asenapine 5–10 mg BID', type: 'good', note: '1st-line CANMAT option for acute manic/mixed episodes.' },
-          { drugId: 'divalproex', label: 'Stop SSRI + Divalproex (Check Pregnancy)', type: 'caution', note: 'Effective for mixed mania, but MUST counsel on teratogenicity and contraception in patients of childbearing potential.' }
-        ]
+        }
       },
       custom: {
         id: 'custom',
         shortTitle: 'Custom Patient Builder',
         name: 'Custom Clinical Case',
         setting: 'Interactive Triage Sandbox',
-        vignette: 'Toggle any combination of symptoms and history below to watch the live DSM-5-TR diagnostic logic classify the presentation and adapt treatment options.',
+        vignette: 'Toggle any combination of symptoms and history below — watch the working diagnosis, recommended regimens, baseline severity chart, and follow-up pivots adapt automatically.',
         symptoms: {
           elevatedMood: true,
           duration7d: false,
@@ -944,15 +1222,7 @@
           subthreshold2y: false,
           rapid4yr: false,
           priorAdSwitch: false
-        },
-        baselineMania: 35,
-        baselineDep: 65,
-        recommendedOptions: [
-          { drugId: 'lithium', label: 'Lithium (Broad-Spectrum 1st-Line)', type: 'optimal', note: 'Gold-standard mood stabilizer across mania, bipolar depression, and maintenance.' },
-          { drugId: 'quetiapine', label: 'Quetiapine (BD-I & BD-II Broad)', type: 'optimal', note: '1st-line across acute mania, BD-I depression, BD-II depression, and maintenance.' },
-          { drugId: 'lurasidone', label: 'Lurasidone (BD-I Depression)', type: 'good', note: '1st-line BD-I depression with low metabolic risk; not 1st-line for acute mania.' },
-          { drugId: 'cariprazine', label: 'Cariprazine (Mania / Mixed / BD-I Dep)', type: 'good', note: 'Covers both poles in Bipolar I; watch for delayed akathisia.' }
-        ]
+        }
       }
     };
 
@@ -975,7 +1245,7 @@
       tree: {
         diagnosis: 'bipolar1',
         presentation: 'mania',
-        response: 'partial',
+        response: 'mania_partial',
         specifiers: { mixed: false, rapidCycling: false, psychotic: false }
       },
       sim: {
@@ -1001,7 +1271,7 @@
       const d = DRUGS[drugId];
       if (!d) return '';
       return `
-        <button type="button" data-inspect-drug="${d.id}" class="drug-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#072927]/90 border border-[#2b625d]/80 hover:border-[#d9936a]/80 hover:bg-[#134a46] text-left">
+        <button type="button" data-inspect-drug="${d.id}" class="drug-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#072927]/90 border border-[#2b625d]/80 hover:border-[#f2e8cf]/70 hover:bg-[#134a46] text-left">
           <span class="w-2 h-2 rounded-full bg-[#f2e8cf] shadow-[0_0_8px_rgba(251,191,36,0.85)] shrink-0"></span>
           <span class="text-xs font-semibold text-[#f3f6f4]">${d.name}</span>
           ${subtitle ? `<span class="text-[11px] text-[#8db9b3]">· ${subtitle}</span>` : ''}
@@ -1014,35 +1284,52 @@
       const hasFullMania = sym.hospitalizationOrPsychosis || (sym.elevatedMood && sym.duration7d);
       const hasHypomania = sym.elevatedMood && sym.duration4d && !hasFullMania;
       let dx = '';
+      let dxKey = 'mde';
       let tone = 'indigo';
       let rationale = '';
 
-      if (hasFullMania) {
-        dx = 'Bipolar I Disorder';
+      if (hasFullMania && sym.mde2w) {
+        dx = 'Bipolar I Disorder (Depressive / Mixed Phase)';
+        dxKey = sym.rapid4yr ? 'bp1_mixed' : 'bp1_dep';
+        tone = 'amber';
+        rationale = 'History of threshold mania (≥7d or psychosis/hospitalization) plus current ≥2-week MDE establishes Bipolar I — prioritize BD-I depression / mixed regimens and avoid SSRI monotherapy.';
+      } else if (hasFullMania) {
+        dx = 'Bipolar I Disorder (Acute Mania)';
+        dxKey = 'bp1_mania';
         tone = 'amber';
         rationale = sym.hospitalizationOrPsychosis
           ? 'Psychotic features or hospitalization during mood elevation establishes a full manic episode regardless of duration.'
           : '≥7 days of elevated/irritable mood with increased energy and marked impairment meets DSM-5 criteria for Bipolar I.';
       } else if (hasHypomania && sym.mde2w) {
         dx = 'Bipolar II Disorder';
+        dxKey = 'bp2_dep';
         tone = 'violet';
         rationale = '≥4 consecutive days of hypomania (no psychosis/hospitalization) plus ≥1 Major Depressive Episode (≥2 weeks) meets Bipolar II criteria.';
+      } else if (hasHypomania) {
+        dx = 'Acute Hypomanic Episode (Screen for Prior MDE)';
+        dxKey = 'hypomania';
+        tone = 'amber';
+        rationale = '≥4 consecutive days of hypomania without psychosis/hospitalization. Probe for any past ≥2-week MDE to confirm Bipolar II.';
       } else if (sym.subthreshold2y && !hasFullMania && !hasHypomania && !sym.mde2w) {
         dx = 'Cyclothymic Disorder';
+        dxKey = 'cyclothymia';
         tone = 'sky';
         rationale = '≥2 years of fluctuating hypomanic and depressive symptoms below full episode thresholds.';
       } else if (sym.mde2w && sym.priorAdSwitch) {
-        dx = 'Unipolar Depression with High Bipolarity Suspicion';
+        dx = 'Depressive Episode with High Bipolarity Suspicion';
+        dxKey = 'bp2_dep';
         tone = 'rose';
         rationale = 'Prior antidepressant-induced agitation/switch is a strong CANMAT bipolarity indicator; probe carefully for missed hypomania and avoid unopposed SSRIs.';
       } else if (sym.mde2w) {
         dx = 'Major Depressive Episode (Screen for Bipolarity)';
+        dxKey = 'mde';
         tone = 'slate';
         rationale = 'No threshold manic or hypomanic history toggled yet. Check family history, age of onset (<25), and atypical features before diagnosing unipolar MDD.';
       } else {
         dx = 'Subsyndromal / Incomplete Presentation';
+        dxKey = 'cyclothymia';
         tone = 'slate';
-        rationale = 'Toggle symptom duration and episode criteria above to classify Bipolar I, Bipolar II, or Cyclothymic Disorder.';
+        rationale = 'Toggle symptom duration and episode criteria above to dynamically classify Bipolar I, Bipolar II, or Cyclothymic Disorder.';
       }
 
       const specifiers = [];
@@ -1050,15 +1337,87 @@
       if (sym.hospitalizationOrPsychosis) specifiers.push('With Psychotic Features / Severe');
       if (sym.elevatedMood && sym.mde2w) specifiers.push('Check for Mixed Features');
 
-      return { dx, tone, rationale, specifiers };
+      return { dx, dxKey, tone, rationale, specifiers };
+    }
+
+    function getDynamicSimRegimens(dxKey, sym) {
+      if (dxKey === 'bp1_mania') {
+        return [
+          { drugId: 'lithium', label: sym.hospitalizationOrPsychosis ? 'Lithium + Risperidone (1st-Line Combo)' : 'Lithium (1st-Line Gold Standard)', type: 'optimal', note: sym.hospitalizationOrPsychosis ? 'Optimal for severe psychotic mania: combination therapy boosts response rates by ~20% and rapidly controls psychosis.' : 'Top-ranked CANMAT 1st-line monotherapy for acute mania with strong long-term prophylaxis across both poles.' },
+          { drugId: 'quetiapine', label: 'Quetiapine 400–800 mg/day (1st-Line)', type: 'good', note: 'Strong 1st-line antimanic with rapid sleep restoration; monitor for sedation and orthostasis.' },
+          { drugId: 'divalproex', label: 'Divalproex Loading 25 mg/kg (1st-Line)', type: 'good', note: 'Rapid antimanic loading option (target 85–100 mcg/mL); counsel on teratogenicity in patients of childbearing potential.' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Lamotrigine is NOT effective for acute mania and requires a 5-week slow titration due to SJS risk.' }
+        ];
+      }
+      if (dxKey === 'bp1_mixed') {
+        return [
+          { drugId: 'cariprazine', label: 'Stop SSRI + Cariprazine 3–6 mg/day', type: 'optimal', note: 'FDA-approved for acute mixed episodes and BD-I depression; discontinuing any antidepressant is essential in rapid cycling/mixed states.' },
+          { drugId: 'quetiapine', label: 'Stop SSRI + Quetiapine', type: 'optimal', note: 'Broad-spectrum efficacy across mixed, manic, and depressive phases; calms agitation and restores sleep.' },
+          { drugId: 'asenapine', label: 'Stop SSRI + Asenapine 5–10 mg BID', type: 'good', note: '1st-line CANMAT option for acute manic/mixed episodes.' },
+          { drugId: 'divalproex', label: 'Stop SSRI + Divalproex (Check Pregnancy)', type: 'caution', note: 'Effective for mixed mania and rapid cycling, but requires pregnancy/teratogenicity counseling.' }
+        ];
+      }
+      if (dxKey === 'bp1_dep') {
+        return [
+          { drugId: 'lurasidone', label: 'Lurasidone 20–120 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved & CANMAT 1st-line for BD-I depression with favorable metabolic profile and low sedation.' },
+          { drugId: 'cariprazine', label: 'Cariprazine 1.5–3 mg/day (1st-Line)', type: 'optimal', note: 'FDA-approved for BD-I depression and mania with low weight risk; monitor for delayed akathisia over weeks.' },
+          { drugId: 'lithium', label: 'Lithium (Target 0.6–0.8 mEq/L)', type: 'good', note: 'CANMAT 1st-line across both poles with strong relapse prophylaxis; check renal/TSH/calcium.' },
+          { drugId: 'ofc', label: 'Olanzapine-Fluoxetine (Metabolic Caution)', type: 'caution', note: 'FDA-approved for BD-I depression, but pronounced weight gain and hyperglycemia limit first-line use.' }
+        ];
+      }
+      if (dxKey === 'bp2_dep') {
+        return [
+          { drugId: 'lumateperone', label: 'Lumateperone 42 mg/day (FDA BD-II)', type: 'optimal', note: 'One of only two FDA-approved agents for Bipolar II depression; no titration needed and low metabolic burden.' },
+          { drugId: 'quetiapine', label: 'Quetiapine → 300 mg/day (FDA BD-II)', type: 'optimal', note: 'CANMAT 1st-line & FDA-approved for Bipolar II depression; watch for daytime drowsiness (52% in trials).' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Slow Titration (CANMAT 1st-Line)', type: 'good', note: 'Excellent tolerability and depressive relapse prevention; takes 5+ weeks to reach 200 mg target.' },
+          { drugId: 'ofc', label: 'SSRI Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Unopposed antidepressants risk hypomanic/manic switch and mood destabilization.' }
+        ];
+      }
+      if (dxKey === 'hypomania') {
+        return [
+          { drugId: 'quetiapine', label: 'Quetiapine (1st-Line Elevation Control)', type: 'optimal', note: 'Rapidly stabilizes hypomanic elevation and sleep while protecting against depressive crash.' },
+          { drugId: 'lithium', label: 'Lithium (Broad-Spectrum Stabilizer)', type: 'optimal', note: 'Controls mood elevation and provides gold-standard long-term maintenance.' },
+          { drugId: 'aripiprazole', label: 'Aripiprazole 15 mg/day (Low Sedation)', type: 'good', note: 'Effective for elevated mood with low metabolic risk; watch for akathisia and note lack of depressive protection.' },
+          { drugId: 'lamotrigine', label: 'Lamotrigine Monotherapy (Pitfall)', type: 'pitfall', note: 'CLINICAL PITFALL: Lamotrigine is not effective for acute mood elevation.' }
+        ];
+      }
+      return [
+        { drugId: 'lamotrigine', label: 'Lamotrigine + Mood Charting', type: 'optimal', note: 'Low-burden option for subthreshold cycling or depressive bipolarity with prospective mood/sleep tracking.' },
+        { drugId: 'lithium', label: 'Lithium (Low-Range Prophylaxis)', type: 'good', note: 'Broad-spectrum mood stabilization if cycling impairs functioning.' },
+        { drugId: 'quetiapine', label: 'Quetiapine (If Prominent Insomnia/Dep)', type: 'good', note: 'Covers both poles if threshold depressive or hypomanic symptoms emerge.' },
+        { drugId: 'ofc', label: 'Unopposed SSRI (Caution / Screen First)', type: 'caution', note: 'Always complete a thorough bipolarity screen before starting an unopposed antidepressant.' }
+      ];
+    }
+
+    function getDynamicBaselineSeverity(sym) {
+      let mania = 10;
+      let dep = 12;
+      if (sym.elevatedMood) mania += 32;
+      if (sym.duration4d) mania += 12;
+      if (sym.duration7d) mania += 18;
+      if (sym.hospitalizationOrPsychosis) mania += 20;
+      if (sym.mde2w) dep += 66;
+      if (sym.subthreshold2y) { mania = Math.max(mania, 32); dep = Math.max(dep, 38); }
+      if (sym.rapid4yr) { mania = Math.min(95, mania + 10); dep = Math.min(95, dep + 10); }
+      return { mania: Math.min(95, mania), dep: Math.min(95, dep) };
     }
 
     // =========================================================================
-    // 5. RENDER: DECISION TREE VIEW
+    // 5. RENDER: DECISION TREE VIEW (FULLY CASCADING ACROSS ALL 4 STAGES)
     // =========================================================================
     function renderDecisionTree() {
       const dx = DIAGNOSIS_NODES[state.tree.diagnosis];
+
+      // Ensure Stage 2 presentation is valid for current Stage 1 diagnosis
+      if (!dx.presentations.includes(state.tree.presentation)) {
+        state.tree.presentation = dx.defaultPresentation;
+      }
       const pres = PRESENTATION_NODES[state.tree.presentation];
+
+      // Ensure Stage 4 response is valid for current Stage 2 presentation
+      if (!pres.responseKeys.includes(state.tree.response)) {
+        state.tree.response = pres.responseKeys[0];
+      }
       const resp = RESPONSE_BRANCHES[state.tree.response];
 
       // Breadcrumb
@@ -1075,7 +1434,7 @@
         const key = btn.dataset.specifier;
         const active = state.tree.specifiers[key];
         btn.className = active
-          ? 'spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 bg-[#d9936a]/20 text-[#f2e8cf] border-[#d9936a]/75 shadow-[0_0_16px_-4px_rgba(245,158,11,0.6)]'
+          ? 'spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 bg-[#d9936a]/25 text-[#f2e8cf] border-[#d9936a] shadow-[0_0_16px_-4px_rgba(217,147,106,0.65)]'
           : 'spec-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:border-[#d9936a]/50 hover:text-[#f2e8cf]';
       });
 
@@ -1083,7 +1442,7 @@
       document.getElementById('stage1-nodes').innerHTML = Object.values(DIAGNOSIS_NODES).map(node => {
         const active = state.tree.diagnosis === node.id;
         return `
-          <button type="button" data-tree-dx="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+          <button type="button" data-tree-dx="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#f2e8cf]/85 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#3c7b75] hover:bg-[#0d3c39]'}">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <span class="text-sm font-bold ${active ? 'text-white' : 'text-[#e5efec]'}">${node.title}</span>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-[#f2e8cf] text-[#062321]' : 'bg-[#103f3c] text-[#8db9b3]'}">${node.tag}</span>
@@ -1093,11 +1452,12 @@
         `;
       }).join('');
 
-      // Stage 2: Presentation Nodes
-      document.getElementById('stage2-nodes').innerHTML = Object.values(PRESENTATION_NODES).map(node => {
+      // Stage 2: DYNAMICALLY FILTERED Presentation Nodes for active Stage 1 diagnosis!
+      const stage2List = dx.presentations.map(pid => PRESENTATION_NODES[pid]);
+      document.getElementById('stage2-nodes').innerHTML = stage2List.map(node => {
         const active = state.tree.presentation === node.id;
         return `
-          <button type="button" data-tree-pres="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#d9936a]/80 bg-[#d9936a]/15 glow-amber' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+          <button type="button" data-tree-pres="${node.id}" class="node-card text-left p-3.5 rounded-xl border ${active ? 'border-[#d9936a]/90 bg-[#d9936a]/15 glow-amber' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#3c7b75] hover:bg-[#0d3c39]'}">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <span class="text-sm font-bold ${active ? 'text-white' : 'text-[#e5efec]'}">${node.title}</span>
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-[#d9936a] text-[#062321]' : 'bg-[#103f3c] text-[#8db9b3]'}">${node.badge}</span>
@@ -1107,16 +1467,41 @@
         `;
       }).join('');
 
-      // Stage 3: Treatment Selection
+      // Stage 3: DYNAMIC Regimen adjusted by BOTH Stage 2 presentation AND active Specifiers!
+      let monoList = [...pres.monotherapy];
+      const specNotes = [];
+      if (state.tree.specifiers.psychotic) {
+        // Move strong antipsychotic/combo anchors to front
+        const priority = ['risperidone', 'quetiapine', 'lithium', 'divalproex', 'olanzapine'];
+        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
+        specNotes.push('Psychotic Features active: prioritize Mood Stabilizer (Li/DVP) + SGA combination (Risperidone, Quetiapine, or Olanzapine).');
+      }
+      if (state.tree.specifiers.mixed) {
+        const priority = ['cariprazine', 'asenapine', 'quetiapine', 'divalproex'];
+        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
+        specNotes.push('Mixed Features active: broad-spectrum agents (Cariprazine, Asenapine, Quetiapine, Divalproex) prioritized; avoid antidepressants.');
+      }
+      if (state.tree.specifiers.rapidCycling) {
+        const priority = ['lithium', 'divalproex', 'quetiapine', 'lamotrigine'];
+        monoList.sort((a, b) => (priority.includes(b) ? 1 : 0) - (priority.includes(a) ? 1 : 0));
+        specNotes.push('Rapid Cycling (≥4/yr) active: discontinue antidepressants, check TSH/sleep/substances, prioritize Li/DVP/Quetiapine/Lamotrigine.');
+      }
+
       document.getElementById('stage3-content').innerHTML = `
+        ${specNotes.length ? `
+          <div class="p-3 rounded-xl bg-[#d9936a]/15 border border-[#d9936a]/50 text-xs text-[#f5e7dc] space-y-1">
+            <div class="font-bold text-[#e8b490] uppercase tracking-wider text-[10px]">Specifier-Adjusted Priority Order</div>
+            ${specNotes.map(n => `<div>• ${n}</div>`).join('')}
+          </div>
+        ` : ''}
         <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">1st-Line Agents (Click any drug to inspect)</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">1st-Line Agents for ${pres.title}</div>
           <div class="flex flex-wrap gap-2">
-            ${pres.monotherapy.map(id => renderDrugPill(id)).join('')}
+            ${monoList.map(id => renderDrugPill(id)).join('')}
           </div>
         </div>
         <div class="p-3 rounded-xl bg-[#124542]/70 border border-[#7bb4ad]/30 text-xs text-[#e8f1ee] leading-relaxed">
-          <strong class="font-semibold text-[#f2e8cf]">Combination &amp; Polarity Note:</strong> ${pres.comboNote}
+          <strong class="font-semibold text-[#f2e8cf]">Clinical &amp; Combination Strategy:</strong> ${pres.comboNote}
         </div>
         ${pres.secondLine.length ? `
           <div class="space-y-2">
@@ -1132,11 +1517,12 @@
         </div>
       `;
 
-      // Stage 4: Response Branches
-      document.getElementById('stage4-nodes').innerHTML = Object.values(RESPONSE_BRANCHES).map(branch => {
+      // Stage 4: DYNAMICALLY FILTERED Response Branches for active Stage 2 presentation!
+      const stage4List = pres.responseKeys.map(rk => RESPONSE_BRANCHES[rk]);
+      document.getElementById('stage4-nodes').innerHTML = stage4List.map(branch => {
         const active = state.tree.response === branch.id;
         return `
-          <button type="button" data-tree-resp="${branch.id}" class="px-3 py-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${active ? 'border-rose-400/70 bg-rose-500/20 text-rose-100 glow-rose' : 'border-[#22524e]/70 bg-[#06211f] text-[#c9deda] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+          <button type="button" data-tree-resp="${branch.id}" class="px-3 py-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${active ? 'border-[#e57c73] bg-rose-500/20 text-rose-100 glow-rose' : 'border-[#22524e]/70 bg-[#06211f] text-[#c9deda] hover:border-[#3c7b75] hover:bg-[#0d3c39]'}">
             <i data-lucide="${branch.icon}" class="w-3.5 h-3.5 shrink-0"></i>
             <span class="truncate">${branch.label}</span>
           </button>
@@ -1216,17 +1602,23 @@
     }
 
     // =========================================================================
-    // 6. RENDER: CASE SIMULATOR VIEW
+    // 6. RENDER: CASE SIMULATOR VIEW (DYNAMICALLY REACTIVE TO SYMPTOMS & DRUG)
     // =========================================================================
     function renderSimulator() {
       const currentCase = SIM_CASES[state.sim.caseId];
       const dxResult = computeWorkingDiagnosis(state.sim.symptoms);
+      const dynamicOptions = getDynamicSimRegimens(dxResult.dxKey, state.sim.symptoms);
+      const baseline = getDynamicBaselineSeverity(state.sim.symptoms);
+
+      if (state.sim.selectedOptionIdx >= dynamicOptions.length) {
+        state.sim.selectedOptionIdx = 0;
+      }
 
       // Case selector buttons
       document.getElementById('sim-case-buttons').innerHTML = Object.values(SIM_CASES).map(c => {
         const active = state.sim.caseId === c.id;
         return `
-          <button type="button" data-sim-case="${c.id}" class="text-left p-3 rounded-xl border transition ${active ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d] hover:bg-[#09302e]'}">
+          <button type="button" data-sim-case="${c.id}" class="text-left p-3 rounded-xl border transition ${active ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#3c7b75] hover:bg-[#0d3c39]'}">
             <div class="text-xs font-bold ${active ? 'text-white' : 'text-[#e5efec]'} truncate">${c.shortTitle}</div>
             <div class="text-[11px] text-[#8db9b3] truncate mt-0.5">${c.name} · ${c.setting}</div>
           </button>
@@ -1249,8 +1641,8 @@
       document.getElementById('sim-symptom-toggles').innerHTML = SYMPTOM_DEFINITIONS.map(item => {
         const checked = !!state.sim.symptoms[item.key];
         return `
-          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-[#103f3c]/60 cursor-pointer transition">
-            <input type="checkbox" data-sim-symptom="${item.key}" ${checked ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-[#3c7b75] bg-[#09302e] text-orange-500 focus:ring-[#f2e8cf]" />
+          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-[#11423f]/65 cursor-pointer transition">
+            <input type="checkbox" data-sim-symptom="${item.key}" ${checked ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-[#3c7b75] bg-[#09302e] text-[#f2e8cf] focus:ring-[#f2e8cf]" />
             <span class="text-xs ${checked ? 'font-semibold text-white' : 'text-[#8db9b3]'}">${item.label}</span>
           </label>
         `;
@@ -1276,9 +1668,8 @@
         ` : ''}
       `;
 
-      // Regimen Options
-      const options = currentCase.recommendedOptions;
-      document.getElementById('sim-regimen-options').innerHTML = options.map((opt, idx) => {
+      // DYNAMIC Regimen Options based on live working diagnosis!
+      document.getElementById('sim-regimen-options').innerHTML = dynamicOptions.map((opt, idx) => {
         const selected = state.sim.selectedOptionIdx === idx;
         const badgeClass = opt.type === 'optimal'
           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
@@ -1289,7 +1680,7 @@
               : 'bg-[#f2e8cf]/15 text-[#f2e8cf] border border-[#f2e8cf]/35';
         const badgeText = opt.type === 'optimal' ? 'Optimal' : opt.type === 'pitfall' ? 'Pitfall Test' : opt.type === 'caution' ? 'Caution' : '1st-Line';
         return `
-          <div class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 ${selected ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#2b625d]'}">
+          <div class="p-3 rounded-xl border transition flex flex-col justify-between gap-2 ${selected ? 'border-[#f2e8cf]/75 bg-[#f2e8cf]/12 glow-indigo' : 'border-[#22524e]/70 bg-[#06211f] hover:border-[#3c7b75]'}">
             <button type="button" data-sim-option="${idx}" class="text-left space-y-1.5 w-full">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-white">${opt.label}</span>
@@ -1297,8 +1688,8 @@
               </div>
             </button>
             <div class="flex items-center justify-between pt-1.5 border-t border-[#22524e]/70">
-              <span class="text-[11px] ${selected ? 'text-[#e8b490] font-medium' : 'text-[#8db9b3]'}">${selected ? 'Active regimen' : 'Click to prescribe'}</span>
-              <button type="button" data-inspect-drug="${opt.drugId}" class="text-[11px] font-semibold text-[#e8b490] hover:text-[#f2e8cf] flex items-center gap-1">
+              <span class="text-[11px] ${selected ? 'text-[#f2e8cf] font-medium' : 'text-[#8db9b3]'}">${selected ? 'Active regimen' : 'Click to prescribe'}</span>
+              <button type="button" data-inspect-drug="${opt.drugId}" class="text-[11px] font-semibold text-[#f2e8cf] hover:text-white flex items-center gap-1">
                 <i data-lucide="pill" class="w-3 h-3"></i>
                 Drug Info
               </button>
@@ -1308,7 +1699,7 @@
       }).join('');
 
       // Selected Regimen Feedback
-      const activeOpt = options[state.sim.selectedOptionIdx] || options[0];
+      const activeOpt = dynamicOptions[state.sim.selectedOptionIdx] || dynamicOptions[0];
       const fbEl = document.getElementById('sim-regimen-feedback');
       fbEl.classList.remove('hidden');
       const fbColor = activeOpt.type === 'pitfall'
@@ -1319,33 +1710,45 @@
       fbEl.className = `p-3.5 rounded-xl text-xs leading-relaxed border ${fbColor}`;
       fbEl.innerHTML = `<strong class="text-white">Clinical Rationale:</strong> ${activeOpt.note}`;
 
-      // Outcome Buttons
+      // Outcome Buttons (dynamically hide "Manic Switch!" when already in acute mania)
+      const isAlreadyManic = dxResult.dxKey === 'bp1_mania' || dxResult.dxKey === 'hypomania';
       const outcomes = [
         { id: 'baseline', label: 'Week 0 Baseline' },
         { id: 'full', label: 'Full Remission' },
         { id: 'partial', label: 'Partial Response' },
         { id: 'nonresponse', label: 'Non-Response' },
         { id: 'sideeffects', label: 'Intolerable Side Effect' },
-        { id: 'switch', label: 'Manic Switch!' }
+        ...(!isAlreadyManic ? [{ id: 'switch', label: 'Manic Switch!' }] : [])
       ];
+      if (isAlreadyManic && state.sim.outcome === 'switch') {
+        state.sim.outcome = 'nonresponse';
+      }
+
       document.getElementById('sim-outcome-buttons').innerHTML = outcomes.map(o => {
         const active = state.sim.outcome === o.id;
         return `
-          <button type="button" data-sim-outcome="${o.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-[#f2e8cf] text-[#062321] border-[#f2e8cf] shadow-md shadow-black/25' : 'bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:bg-[#103f3c] hover:text-white'}">
+          <button type="button" data-sim-outcome="${o.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-[#f2e8cf] text-[#062321] border-[#f2e8cf] shadow-md shadow-black/25' : 'bg-[#082d2b]/75 text-[#c9deda] border-[#2b625d]/80 hover:bg-[#114441] hover:text-white'}">
             ${o.label}
           </button>
         `;
       }).join('');
 
-      // Pivot Guidance Card
+      // Drug- & Diagnosis-Aware Pivot Guidance Card
       const pivotCard = document.getElementById('sim-pivot-card');
+      const activeDrug = DRUGS[activeOpt.drugId];
       if (state.sim.outcome === 'baseline') {
         pivotCard.innerHTML = `
-          <div class="text-xs font-bold text-[#f2e8cf]">Ready to Simulate Follow-Up</div>
-          <p class="text-xs text-[#c9deda] leading-relaxed">Select any Week 2–6 clinical outcome button above to visualize the simulated symptom trajectory and see the evidence-based clinical pivot for <strong class="text-white">${currentCase.name}</strong>.</p>
+          <div class="text-xs font-bold text-[#f2e8cf]">Ready to Simulate Follow-Up on ${activeDrug ? activeDrug.name : 'Selected Regimen'}</div>
+          <p class="text-xs text-[#c9deda] leading-relaxed">Select any Week 2–6 clinical outcome button above to visualize the simulated symptom trajectory and drug-specific clinical pivot for <strong class="text-white">${currentCase.name}</strong> (${dxResult.dx}).</p>
         `;
       } else {
-        const branch = RESPONSE_BRANCHES[state.sim.outcome];
+        const branchKey = isAlreadyManic
+          ? ({ full: 'mania_full', partial: 'mania_partial', nonresponse: 'mania_nonresponse', sideeffects: 'mania_se' }[state.sim.outcome] || state.sim.outcome)
+          : ({ full: 'dep_full', partial: 'dep_partial', nonresponse: 'dep_nonresponse', sideeffects: 'dep_se', switch: 'dep_switch' }[state.sim.outcome] || state.sim.outcome);
+        const branch = RESPONSE_BRANCHES[branchKey] || RESPONSE_BRANCHES[state.sim.outcome];
+        const drugSpecificTip = state.sim.outcome === 'sideeffects' && activeDrug
+          ? `Current agent (${activeDrug.name}) tolerability note: watch for ${activeDrug.commonSE[0].toLowerCase()}; pivot to an alternative class below.`
+          : `Active regimen: ${activeOpt.label} (${dxResult.dx}).`;
         pivotCard.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -1353,12 +1756,13 @@
               Next-Step Pivot: ${branch.headline}
             </div>
           </div>
+          <div class="text-[11px] text-[#e8b490] font-medium">${drugSpecificTip}</div>
           <ul class="text-xs text-[#c9deda] list-disc pl-4 space-y-1 leading-relaxed">
             ${branch.steps.map(s => `<li>${s}</li>`).join('')}
           </ul>
           <div class="flex flex-wrap items-center gap-1.5 pt-1">
             <span class="text-[11px] font-semibold text-[#8db9b3]">Inspect Pivot Agents:</span>
-            ${branch.suggestedDrugs.map(id => renderDrugPill(id)).join('')}
+            ${branch.suggestedDrugs.filter(id => id !== activeOpt.drugId).map(id => renderDrugPill(id)).join('')}
           </div>
         `;
       }
@@ -1379,7 +1783,7 @@
         `).join('');
       }
 
-      updateTrajectoryChart(currentCase, state.sim.outcome, activeOpt.type === 'pitfall');
+      updateTrajectoryChart({ baselineMania: baseline.mania, baselineDep: baseline.dep }, state.sim.outcome, activeOpt.type === 'pitfall');
       lucide.createIcons();
     }
 
@@ -1806,6 +2210,7 @@
         if (dxBtn) {
           state.tree.diagnosis = dxBtn.dataset.treeDx;
           state.tree.presentation = DIAGNOSIS_NODES[state.tree.diagnosis].defaultPresentation;
+          state.tree.response = PRESENTATION_NODES[state.tree.presentation].responseKeys[0];
           renderDecisionTree();
           return;
         }
@@ -1813,6 +2218,7 @@
         const presBtn = e.target.closest('[data-tree-pres]');
         if (presBtn) {
           state.tree.presentation = presBtn.dataset.treePres;
+          state.tree.response = PRESENTATION_NODES[state.tree.presentation].responseKeys[0];
           renderDecisionTree();
           return;
         }
@@ -1844,7 +2250,8 @@
         if (optBtn) {
           const idx = Number(optBtn.dataset.simOption);
           state.sim.selectedOptionIdx = idx;
-          const chosen = SIM_CASES[state.sim.caseId].recommendedOptions[idx];
+          const dxNow = computeWorkingDiagnosis(state.sim.symptoms);
+          const chosen = getDynamicSimRegimens(dxNow.dxKey, state.sim.symptoms)[idx];
           state.sim.log.unshift({
             week: 'Wk 0',
             action: `Prescribed ${chosen.label}`,
@@ -1889,7 +2296,13 @@
       document.addEventListener('change', (e) => {
         const cb = e.target.closest('[data-sim-symptom]');
         if (cb) {
+          const prevDx = computeWorkingDiagnosis(state.sim.symptoms).dxKey;
           state.sim.symptoms[cb.dataset.simSymptom] = cb.checked;
+          const nextDx = computeWorkingDiagnosis(state.sim.symptoms).dxKey;
+          if (prevDx !== nextDx) {
+            state.sim.selectedOptionIdx = 0;
+            state.sim.outcome = 'baseline';
+          }
           renderSimulator();
         }
       });
